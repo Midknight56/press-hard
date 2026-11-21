@@ -43,7 +43,11 @@ export function createVerifyPage(options: VerifyPageOptions = {}): {
   button.append('Choose a copy file', fileInput);
   picker.append(button, fileNames);
   fileLabel.append(picker);
-  const fileHint = make('p', 'field-hint', 'Choose two copy files to compare them line by line');
+  const fileHint = make(
+    'p',
+    'field-hint',
+    'Choose one copy file to check it. Choose two copy files to compare them line by line',
+  );
   fileHint.id = 'verify-file-hint';
   fileInput.setAttribute('aria-describedby', fileHint.id);
 

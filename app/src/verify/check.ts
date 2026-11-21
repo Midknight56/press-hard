@@ -1,4 +1,4 @@
-import { parseCopyFile, sealWords, verifyRecord, type Difference, type HandoverRecord, type VerifyResult } from 'core';
+import { findChangedLines, parseCopyFile, sealWords, verifyRecord, type Difference, type HandoverRecord, type VerifyResult } from 'core';
 
 export const VERDICT_TEXT: Record<VerifyResult, string> = {
   matches: 'Seal matches',
@@ -42,8 +42,13 @@ export function checkCopy(text: string, typedText = ''): Checked {
   const { record } = parsed;
   const typed = parseTyped(typedText);
   let verdict = verifyRecord(record, typed.kind === 'seal' ? typed.seal : undefined);
-  if (verdict === 'matches' && typed.kind === 'words' && record.seal !== undefined) {
-    if (sealWords(record.seal) !== typed.words) verdict = 'wrong_seal';
+  if (verdict === 'matches') {
+    const changed = findChangedLines(text, record);
+    if (changed !== null && changed.length > 0) {
+      verdict = 'changed';
+    } else if (typed.kind === 'words' && record.seal !== undefined) {
+      if (sealWords(record.seal) !== typed.words) verdict = 'wrong_seal';
+    }
   }
   return { ok: true, record, verdict };
 }
@@ -54,8 +59,12 @@ const LINE_PATH = /^fields\.([a-z0-9-]+)\.(value|label)$/;
 export function lineName(name: string): string {
   if (name === 'form.title') return 'Form title';
   if (name === 'sealedAt') return 'Time of sealing';
+  if (name === 'parties.giver') return 'Giver name';
+  if (name === 'parties.receiver') return 'Receiver name';
   if (name === 'signatures.giver') return 'Giver signature';
   if (name === 'signatures.receiver') return 'Receiver signature';
+  if (name === 'seal.words') return 'Seal words';
+  if (name === 'seal.hash') return 'Seal';
   if (name.startsWith('photos.')) return 'A photo';
   if (name.startsWith('fields.')) return 'A line of the form';
   return name;

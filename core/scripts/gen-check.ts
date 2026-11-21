@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const sources = ['src/sha256.ts', 'src/canonical.ts'];
+const sources = ['src/sha256.ts', 'src/canonical.ts', 'src/words.ts'];
 
 let lib = '';
 for (const source of sources) {

@@ -28,7 +28,7 @@
     --ph-sheet-shadow: 0 16px 34px -10px rgb(0 0 0 / 0.65), 0 2px 4px rgb(0 0 0 / 0.3);
     --ph-font-ui: 'Saira', system-ui, sans-serif;
     --ph-font-label: 'Saira Condensed', 'Saira', system-ui, sans-serif;
-    --ph-font-hand: 'Gochi Hand', cursive;
+    --ph-font-hand: 'Gochi Hand', cursive, system-ui, -apple-system, sans-serif;
     --ph-font-stamp: 'Rubik Mono One', 'Saira', sans-serif;
 
     /* The old names, now with the new colours. Paper stays paper, ink is the print colour on paper. */
@@ -1861,4 +1861,11 @@
   .fill.holding .seal-target::after {
     animation: crossfade 150ms linear both;
   }
+}
+
+.preview-label {
+  margin: 0 0 8px;
+  font: 600 14px/1.25 var(--ph-font-label);
+  letter-spacing: 0.08em;
+  color: var(--ph-stamp-on-dark);
 }

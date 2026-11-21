@@ -5,6 +5,8 @@ export interface StampOptions {
   reducedMotion: boolean;
   /** When it returns false a press starts nothing. Default: always true. */
   enabled?: () => boolean;
+  /** Called when released before hold is complete. */
+  onEarlyRelease?: () => void;
 }
 
 const TICK_MS = 20;
@@ -61,6 +63,9 @@ export function createStamp(element: HTMLElement, options: StampOptions): { dest
   };
 
   const release = () => {
+    if (holding && !sealed && options.onEarlyRelease) {
+      options.onEarlyRelease();
+    }
     holding = false;
     sealed = false;
     stopTimers();

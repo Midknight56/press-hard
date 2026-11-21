@@ -31,7 +31,11 @@ export function createPickScreen(options: PickOptions): { element: HTMLElement }
   preview.setAttribute('aria-hidden', 'true');
   preview.setAttribute('data-first-view', 'after');
   preview.setAttribute('data-role', 'pick-preview');
-  preview.append(renderForm(sampleRecord, { mode: 'top' }));
+  const previewLabel = document.createElement('p');
+  previewLabel.className = 'preview-label';
+  previewLabel.setAttribute('data-role', 'preview-label');
+  previewLabel.textContent = 'Example preview';
+  preview.append(previewLabel, renderForm(sampleRecord, { mode: 'top' }));
 
   const title = document.createElement('h1');
   title.className = 'sr-only';

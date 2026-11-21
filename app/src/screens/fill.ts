@@ -369,9 +369,22 @@ export function createFillScreen(options: FillOptions): FillScreen {
   addText.addEventListener('click', () => addLine('text'));
   addPhotoLine.addEventListener('click', () => addLine('photo'));
   stampButton.addEventListener('click', () => {
-    if (!locked) return;
+    if (!locked) {
+      instruction.textContent = 'Hold down the stamp to seal';
+      say('Hold down the stamp to seal');
+      return;
+    }
     const target = element.querySelector('[data-missing="true"]');
     (target?.querySelector('input, select, button') as HTMLElement | null | undefined)?.focus();
+  });
+  stampButton.addEventListener('pointerup', () => {
+    if (!locked) {
+      const p = Number(stampButton.getAttribute('data-progress') ?? '0');
+      if (p < 1) {
+        instruction.textContent = 'Hold down the stamp to seal';
+        say('Hold down the stamp to seal');
+      }
+    }
   });
   fileInput.addEventListener('change', () => {
     const file = fileInput.files?.[0];

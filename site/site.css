@@ -91,6 +91,31 @@
   display: none;
 }
 
+.loop .copy .sheets {
+  margin-top: 24px;
+}
+
+.loop .sheet-label {
+  display: block;
+  font: 600 13px/1.25 sans-serif;
+  letter-spacing: 0.08em;
+  color: #77736a;
+}
+
+.loop .top-sheet .sheet-label {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 0;
+  margin: 0;
+}
+
+.loop .carbon-sheet .sheet-label {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  right: 0;
+  margin: 0;
+}
+
 /* After the peel the top copy slides away with its roll, so the whole carbon copy rests in view with nothing over it. */
 .loop .copy .top-sheet {
   transition:
@@ -99,8 +124,8 @@
 }
 
 .loop .copy.settled .top-sheet {
-  --fold-t: -160px;
-  --fold-b: -160px;
+  --fold-t: -360px;
+  --fold-b: -360px;
 }
 
 .loop .copy .roll {
@@ -109,6 +134,7 @@
 
 .loop .copy.settled .roll,
 .loop .copy.settled .top-sheet .sheet-label {
+  display: none !important;
   visibility: hidden;
 }
 

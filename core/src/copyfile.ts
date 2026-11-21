@@ -24,12 +24,97 @@ const checkScript = (): string =>
   [
     '(function () {',
     CHECK_LIB,
+    'function sealWords(sealHex) {',
+    '  if (typeof sealHex !== "string" || !/^[0-9a-f]{64}$/.test(sealHex)) return "";',
+    '  var words = [];',
+    '  for (var i = 0; i < 4; i++) {',
+    '    var byte = parseInt(sealHex.slice(i * 2, i * 2 + 2), 16);',
+    '    words.push(WORDS[byte]);',
+    '  }',
+    '  return words.join("-");',
+    '}',
+    'function checkVisible(record, main) {',
+    '  if (!main) return true;',
+    '  try {',
+    '    var h1 = main.querySelector("h1");',
+    '    if (!h1 || h1.textContent.trim() !== record.form.title) return false;',
+    '    var meta = main.querySelector("p.meta");',
+    '    if (!meta || !meta.textContent.includes(record.sealedAt)) return false;',
+    '    var dls = main.querySelectorAll("dl");',
+    '    if (dls.length < 2) return false;',
+    '    var peopleDts = dls[0].querySelectorAll(":scope > dt");',
+    '    var peopleDds = dls[0].querySelectorAll(":scope > dd");',
+    '    if (peopleDts.length !== 2 || peopleDds.length !== 2) return false;',
+    '    if (peopleDts[0].textContent.trim() !== "Giver" || peopleDds[0].textContent.trim() !== record.parties.giver) return false;',
+    '    if (peopleDts[1].textContent.trim() !== "Receiver" || peopleDds[1].textContent.trim() !== record.parties.receiver) return false;',
+    '    var fieldDts = dls[1].querySelectorAll(":scope > dt");',
+    '    var fieldDds = dls[1].querySelectorAll(":scope > dd");',
+    '    if (fieldDts.length !== record.fields.length || fieldDds.length !== record.fields.length) return false;',
+    '    var shownPhotos = {};',
+    '    for (var i = 0; i < record.fields.length; i++) {',
+    '      var f = record.fields[i];',
+    '      if (fieldDts[i].textContent.trim() !== f.label) return false;',
+    '      var dd = fieldDds[i];',
+    '      if (f.kind === "photo") {',
+    '        var photo = null;',
+    '        for (var p = 0; p < record.photos.length; p++) {',
+    '          if (record.photos[p].digest === f.photoDigest) { photo = record.photos[p]; break; }',
+    '        }',
+    '        if (!photo) {',
+    '          if (dd.textContent.trim() !== "No photo") return false;',
+    '        } else if (shownPhotos[photo.digest]) {',
+    '          if (dd.textContent.trim() !== "Same photo as shown above") return false;',
+    '        } else {',
+    '          shownPhotos[photo.digest] = true;',
+    '          var img = dd.querySelector("img");',
+    '          var cap = dd.querySelector("figcaption");',
+    '          if (!img || !cap || cap.textContent.trim() !== f.label) return false;',
+    '          if (img.getAttribute("src") !== "data:image/jpeg;base64," + photo.dataBase64) return false;',
+    '          if (img.getAttribute("width") !== String(photo.width) || img.getAttribute("height") !== String(photo.height)) return false;',
+    '        }',
+    '      } else {',
+    '        var expectedVal = (f.value === null || f.value === "") ? "Not filled" : (f.value + (f.kind === "number" && f.unit ? " " + f.unit : ""));',
+    '        if (dd.textContent.trim() !== expectedVal) return false;',
+    '      }',
+    '    }',
+    '    var figures = main.querySelectorAll("figure");',
+    '    for (var s = 0; s < record.signatures.length; s++) {',
+    '      var sig = record.signatures[s];',
+    '      var who = sig.party === "giver" ? "Giver" : "Receiver";',
+    '      var label = who + ": " + record.parties[sig.party];',
+    '      var found = false;',
+    '      for (var fIdx = 0; fIdx < figures.length; fIdx++) {',
+    '        var fig = figures[fIdx];',
+    '        var capEl = fig.querySelector("figcaption");',
+    '        if (capEl && capEl.textContent.trim() === label) {',
+    '          var svg = fig.querySelector("svg");',
+    '          if (svg && svg.getAttribute("aria-label") === "Signature of " + label) {',
+    '            found = true;',
+    '            break;',
+    '          }',
+    '        }',
+    '      }',
+    '      if (!found) return false;',
+    '    }',
+    '    var wordsEl = main.querySelector(".seal .words");',
+    '    var hashEl = main.querySelector(".seal .hash");',
+    '    if (!hashEl || hashEl.textContent.trim() !== record.seal) return false;',
+    '    if (!wordsEl || wordsEl.textContent.trim() !== sealWords(record.seal)) return false;',
+    '    return true;',
+    '  } catch (err) {',
+    '    return false;',
+    '  }',
+    '}',
     "var stamp = document.getElementById('stamp');",
     'var ok = false;',
     'try {',
     "  var record = JSON.parse(document.getElementById('record').textContent);",
     '  var seal = sha256Hex(new TextEncoder().encode(canonicalText(record)));',
     "  ok = typeof record.seal === 'string' && record.seal === seal;",
+    "  if (ok && typeof document !== 'undefined') {",
+    "    var main = typeof document.querySelector === 'function' ? document.querySelector('main') : null;",
+    '    if (main && !checkVisible(record, main)) ok = false;',
+    '  }',
     '} catch (e) {',
     '  ok = false;',
     '}',
@@ -180,18 +265,76 @@ export function parseCopyFile(
   return { ok: true, record: value as HandoverRecord };
 }
 
+function findVisibleChangedLines(text: string, record: HandoverRecord): string[] {
+  const changed: string[] = [];
+  const open = text.indexOf(RECORD_OPEN);
+  const visible = open < 0 ? text : text.slice(0, open);
+
+  if (!visible.includes(`<h1>${escapeHtml(record.form.title)}</h1>`)) {
+    changed.push('form.title');
+  }
+
+  if (record.sealedAt && !visible.includes(`Sealed at ${escapeHtml(record.sealedAt)}.`)) {
+    changed.push('sealedAt');
+  }
+
+  if (!visible.includes(`<dt>Giver</dt><dd>${escapeHtml(record.parties.giver)}</dd>`)) {
+    changed.push('parties.giver');
+  }
+
+  if (!visible.includes(`<dt>Receiver</dt><dd>${escapeHtml(record.parties.receiver)}</dd>`)) {
+    changed.push('parties.receiver');
+  }
+
+  const shown = new Set<string>();
+  for (const field of record.fields) {
+    const rendered = renderField(field, record.photos, shown);
+    if (!visible.includes(rendered)) {
+      changed.push(`fields.${field.id}`);
+    }
+  }
+
+  for (const photo of record.photos) {
+    if (!visible.includes(`data:image/jpeg;base64,${photo.dataBase64}`)) {
+      changed.push(`photos.${photo.digest}`);
+    }
+  }
+
+  for (const signature of record.signatures) {
+    const rendered = renderSignature(signature, record.parties[signature.party]);
+    if (!visible.includes(rendered)) {
+      changed.push(`signatures.${signature.party}`);
+    }
+  }
+
+  if (record.seal) {
+    if (!visible.includes(`<p class="words">${escapeHtml(sealWords(record.seal))}</p>`)) {
+      changed.push('seal.words');
+    }
+    if (!visible.includes(`<p class="hash">${escapeHtml(record.seal)}</p>`)) {
+      changed.push('seal.hash');
+    }
+  }
+
+  return changed;
+}
+
 /**
- * The lines of a copy file that no longer match its line marks, in form order, then removed lines.
+ * The lines of a copy file that no longer match its line marks or visible values, in form order, then removed lines.
  * Takes the text of the file and the record that parseCopyFile read from it. Gives an empty list
  * when every line matches, and null when the file has no readable marks (a copy made before them).
  */
 export function findChangedLines(text: string, record: HandoverRecord): string[] | null {
   if (typeof text !== 'string') return null;
+  const visibleChanged = findVisibleChangedLines(text, record);
   const open = text.indexOf(RECORD_OPEN);
   const marksAt = open < 0 ? -1 : text.lastIndexOf(MARKS_OPEN, open);
-  if (marksAt < 0) return null;
+  if (marksAt < 0) {
+    return visibleChanged.length > 0 ? visibleChanged : null;
+  }
   const from = marksAt + MARKS_OPEN.length;
   const marksEnd = text.indexOf('"', from);
   const marks = marksEnd < 0 ? null : readLineMarks(text.slice(from, marksEnd));
-  return marks === null ? null : changedLines(record, marks);
+  const recordChanged = marks === null ? [] : changedLines(record, marks);
+  return [...new Set([...recordChanged, ...visibleChanged])];
 }

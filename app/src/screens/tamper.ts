@@ -1,6 +1,7 @@
 import type { HandoverRecord } from 'core';
 import { renderForm, type FormChange } from '../form/index.js';
 import { checkDuplicate, duplicate, editLine } from '../tamper.js';
+import { getTemplate } from '../templates/index.js';
 import type { Template } from '../templates/types.js';
 import { VERDICT_TEXT } from '../verify/check.js';
 
@@ -45,19 +46,23 @@ export function createTamperScreen(options: TamperOptions): { element: HTMLEleme
   refused.setAttribute('aria-live', 'polite');
 
   // Photo lines stay as they are: only text, choice and number lines and the two names can be edited.
+  const baseTemplate = getTemplate(original.form.templateId);
   const template: Template = {
     id: original.form.templateId,
     title: original.form.title,
     fields: original.fields
       .filter((f) => f.kind !== 'photo')
-      .map((f) => ({
-        id: f.id,
-        label: f.label,
-        kind: f.kind,
-        required: false,
-        ...(f.options !== undefined ? { options: [...f.options] } : {}),
-        ...(f.unit !== undefined ? { unit: f.unit } : {}),
-      })),
+      .map((f) => {
+        const tf = baseTemplate?.fields.find((field) => field.id === f.id);
+        return {
+          id: f.id,
+          label: f.label,
+          kind: f.kind,
+          required: tf?.required ?? true,
+          ...(f.options !== undefined ? { options: [...f.options] } : {}),
+          ...(f.unit !== undefined ? { unit: f.unit } : {}),
+        };
+      }),
   };
 
   const holder = make('div', 'form-holder');
