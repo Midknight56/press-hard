@@ -46,7 +46,7 @@ export function createVerifyPage(options: VerifyPageOptions = {}): {
   const fileHint = make(
     'p',
     'field-hint',
-    'Choose one copy file to check it. Choose two copy files to compare them line by line',
+    'Choose one copy file (.html) first. Choose two copy files to compare them line by line',
   );
   fileHint.id = 'verify-file-hint';
   fileInput.setAttribute('aria-describedby', fileHint.id);
@@ -58,7 +58,7 @@ export function createVerifyPage(options: VerifyPageOptions = {}): {
   typedInput.spellcheck = false;
   typedInput.setAttribute('data-control', 'verify-typed');
   typedLabel.append(typedInput);
-  const typedHint = make('p', 'field-hint', 'The four words on the copy. They show it is the copy you were given.');
+  const typedHint = make('p', 'field-hint', 'Choose a copy file first. The four words on the copy. They show it is the copy you were given.');
   typedHint.id = 'verify-typed-hint';
   typedInput.setAttribute('aria-describedby', typedHint.id);
 
