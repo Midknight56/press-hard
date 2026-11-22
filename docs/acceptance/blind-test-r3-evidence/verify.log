@@ -1,0 +1,350 @@
+
+> press-hard@0.1.0 verify:e2e
+> npm run verify && npm run build && npm run e2e
+
+
+> press-hard@0.1.0 verify
+> npm run typecheck && npm run lint && npm run test
+
+
+> press-hard@0.1.0 typecheck
+> node core/scripts/gen-check.ts && tsc --noEmit -p core/tsconfig.json && npm run typecheck --workspace mcp && npm run typecheck --workspace app && tsc --noEmit -p e2e/tsconfig.json
+
+gen-check: wrote D:\Projects\kiroween\press-hard\core\src\generated\check-script.ts
+
+> mcp@0.1.0 typecheck
+> npm run build --workspace core && tsc --noEmit -p tsconfig.json
+
+
+> core@0.1.0 prebuild
+> node scripts/gen-check.ts
+
+gen-check: wrote D:\Projects\kiroween\press-hard\core\src\generated\check-script.ts
+
+> core@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> app@0.1.0 typecheck
+> npm run build --workspace core && tsc --noEmit -p tsconfig.json
+
+
+> core@0.1.0 prebuild
+> node scripts/gen-check.ts
+
+gen-check: wrote D:\Projects\kiroween\press-hard\core\src\generated\check-script.ts
+
+> core@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> press-hard@0.1.0 lint
+> eslint .
+
+
+> press-hard@0.1.0 test
+> npm test --workspace core && npm test --workspace mcp && npm test --workspace app
+
+
+> core@0.1.0 pretest
+> node scripts/gen-check.ts
+
+gen-check: wrote D:\Projects\kiroween\press-hard\core\src\generated\check-script.ts
+
+> core@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.0 D:/Projects/kiroween/press-hard/core
+
+
+ Test Files  16 passed (16)
+      Tests  272 passed (272)
+   Start at  19:06:38
+   Duration  881ms (import 52%, tests 41%, transform 5%, worker 2%)
+
+
+> mcp@0.1.0 pretest
+> npm run build
+
+
+> mcp@0.1.0 build
+> npm run build --workspace core && tsc -p tsconfig.build.json
+
+
+> core@0.1.0 prebuild
+> node scripts/gen-check.ts
+
+gen-check: wrote D:\Projects\kiroween\press-hard\core\src\generated\check-script.ts
+
+> core@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> mcp@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.0 D:/Projects/kiroween/press-hard/mcp
+
+
+ Test Files  3 passed (3)
+      Tests  31 passed (31)
+   Start at  19:06:42
+   Duration  371ms (tests 59%, import 35%, transform 5%, worker 2%)
+
+
+> app@0.1.0 pretest
+> npm run build --workspace core
+
+
+> core@0.1.0 prebuild
+> node scripts/gen-check.ts
+
+gen-check: wrote D:\Projects\kiroween\press-hard\core\src\generated\check-script.ts
+
+> core@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> app@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.0 D:/Projects/kiroween/press-hard/app
+
+
+ Test Files  32 passed (32)
+      Tests  456 passed (456)
+   Start at  19:06:44
+   Duration  2.60s (environment 82%, tests 12%, import 3%, transform 2%, worker 1%)
+
+
+> press-hard@0.1.0 build
+> node app/scripts/check-versions.ts && npm run build --workspace mcp && npm run build --workspace app
+
+check-versions: every package version is below 1.0.0
+
+> mcp@0.1.0 build
+> npm run build --workspace core && tsc -p tsconfig.build.json
+
+
+> core@0.1.0 prebuild
+> node scripts/gen-check.ts
+
+gen-check: wrote D:\Projects\kiroween\press-hard\core\src\generated\check-script.ts
+
+> core@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> app@0.1.0 build
+> node scripts/check-versions.ts && npm run build --workspace core && vite build --config vite.config.ts && node scripts/check-dist.ts
+
+check-versions: every package version is below 1.0.0
+
+> core@0.1.0 prebuild
+> node scripts/gen-check.ts
+
+gen-check: wrote D:\Projects\kiroween\press-hard\core\src\generated\check-script.ts
+
+> core@0.1.0 build
+> tsc -p tsconfig.build.json
+
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 57 modules transformed.
+rendering chunks...
+computing gzip size...
+../dist/app/verify/index.html                          0.68 kB │ gzip:  0.37 kB
+../dist/assets/icon-CusVqPgI.svg                       0.68 kB │ gzip:  0.32 kB
+../dist/app/index.html                                 0.80 kB │ gzip:  0.37 kB
+../dist/site/index.html                                2.05 kB │ gzip:  0.82 kB
+../dist/site/privacy.html                              3.25 kB │ gzip:  1.32 kB
+../dist/assets/OFL-rubikmonoone.txt                    4.36 kB │ gzip:  1.96 kB
+../dist/assets/OFL-saira.txt                           4.38 kB │ gzip:  1.97 kB
+../dist/assets/OFL-sairacondensed.txt                  4.40 kB │ gzip:  1.98 kB
+../dist/assets/OFL-gochihand.txt                       4.42 kB │ gzip:  1.99 kB
+../dist/assets/RubikMonoOne-400-U2Afr9Di.woff2        12.75 kB
+../dist/assets/SairaCondensed-700-BpDqMSKw.woff2      17.80 kB
+../dist/assets/SairaCondensed-600-0taFJMb7.woff2      17.98 kB
+../dist/assets/SairaCondensed-500-DIdKjHXc.woff2      18.04 kB
+../dist/assets/GochiHand-400-D3Iu69dp.woff2           19.90 kB
+../dist/assets/Saira-variable-400-700-C4OLzBX3.woff2  32.88 kB
+../dist/assets/store-DYtiatlT.css                      0.79 kB │ gzip:  0.41 kB
+../dist/assets/site-bl-nV02h.css                       1.74 kB │ gzip:  0.75 kB
+../dist/assets/look-AvlgAcRB.css                      47.09 kB │ gzip: 11.09 kB
+../dist/sw.js                                          1.02 kB │ gzip:  0.53 kB
+../dist/assets/site-e67wO1N0.js                        2.04 kB │ gzip:  1.06 kB
+../dist/assets/nav-t5AuvT0j.js                         3.35 kB │ gzip:  1.57 kB
+../dist/assets/verify-DN3J1J5z.js                      5.11 kB │ gzip:  2.01 kB
+../dist/assets/app-BdddGwzU.js                         9.30 kB │ gzip:  3.63 kB
+../dist/assets/store-Dt9-qIeL.js                      26.26 kB │ gzip: 10.03 kB
+../dist/assets/check-DSTu8hV2.js                      37.33 kB │ gzip: 14.29 kB
+
+✓ built in 84ms
+check-dist: 4 pages and 4 font licence texts found in D:\Projects\kiroween\press-hard\dist
+
+> press-hard@0.1.0 e2e
+> playwright test
+
+node.exe : [WebServer] (node:49128) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+At line:1 char:1
++ & "C:\Users\adria\AppData\Local\Microsoft\WinGet\Packages\OpenJS.Node ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([WebServer] (no... env being set.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:34772) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 105 tests using 4 workers
+
+(node:44020) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16752) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49660) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49456) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+request check (Playwright page.on request): 37 requests, 0 to another origin, 0 with a body, 0 page or console errors
+  ok   2 e2e\bad-path.spec.ts:35:1 › bad path: a seventh photo is refused in one line (927ms)
+request check (Playwright page.on request): 37 requests, 0 to another origin, 0 with a body, 0 page or console errors
+  ok   1 e2e\bad-path.spec.ts:19:1 › bad path: release the stamp early and nothing is sealed (1.8s)
+request check (Playwright page.on request): 49 requests, 0 to another origin, 0 with a body, 0 page or console errors
+  ok   5 e2e\bad-path.spec.ts:52:1 › bad path: changed copy, text file, copy with no seal (2.3s)
+request check (Playwright page.on request): 38 requests, 0 to another origin, 0 with a body, 0 page or console errors
+  ok   6 e2e\bad-path.spec.ts:102:1 › bad path: storage blocked, the app still fills, seals and tears off (1.8s)
+A4 print: 4 pages, 1+2+2+1 images drawn
+Letter print: 4 pages, 1+2+2+1 images drawn
+request check (Playwright page.on request): 38 requests, 0 to another origin, 0 with a body, 0 page or console errors
+  ok   7 e2e\bad-path.spec.ts:127:1 › bad path: a record with 6 photos prints with no photo split (3.2s)
+request check (Playwright page.on request): 49 requests, 0 to another origin, 0 with a body, 0 page or console errors
+  ok   8 e2e\bad-path.spec.ts:161:1 › bad path, tool loan: an empty Return by keeps the stamp locked, and a changed line breaks the seal (4.1s)
+request check (Playwright page.on request): 22 requests, 0 to another origin, 0 with a body, 0 page or console errors
+  ok   9 e2e\bad-path.spec.ts:214:3 › service worker blocked › bad path: a blocked service worker leaves the app working (1.5s)
+  ok   4 e2e\a11y.spec.ts:124:5 › 390x844 › axe finds no serious or critical violation on any screen (9.2s)
+  ok   3 e2e\a11y.spec.ts:124:5 › 1280x720 › axe finds no serious or critical violation on any screen (9.2s)
+  ok  10 e2e\blind-test-r2.spec.ts:21:5 › phone landing page loop, 360x640 › on a phone the roller must never cover the seal words once the demo stops (4.3s)
+  ok  11 e2e\blind-test-r2.spec.ts:55:5 › phone landing page loop, 360x640 › the Carbon copy label is drawn on phone (4.3s)
+  ok  15 e2e\blind-test-r2.spec.ts:109:3 › verification gap: visible text changes in copy file › typing Zoë in handwriting font renders without missing glyph (136ms)
+  ok  16 e2e\blind-test-r3.spec.ts:35:5 › round 3 tester claims: viewports at 360x640 › check page hints stay readable at this screen size (154ms)
+request check (Playwright page.on request): 37 requests, 0 to another origin, 0 with a body, 0 page or console errors
+  ok  17 e2e\blind-test-r3.spec.ts:51:5 › round 3 tester claims: viewports at 360x640 › each signature and the seal circle can scroll fully above the real toolbar (244ms)
+  ok  13 e2e\blind-test-r2.spec.ts:55:5 › phone landing page loop, 390x844 › the Carbon copy label is drawn on phone (4.3s)
+  ok  12 e2e\blind-test-r2.spec.ts:21:5 › phone landing page loop, 390x844 › on a phone the roller must never cover the seal words once the demo stops (4.3s)
+  ok  19 e2e\blind-test-r3.spec.ts:97:5 › round 3 tester claims: viewports at 360x640 › fill screen: scrolled to the signatures, the stamp bar covers no part of the signature boxes or stamp (159ms)
+request check (Playwright page.on request): 48 requests, 0 to another origin, 0 with a body, 0 page or console errors
+  ok  14 e2e\blind-test-r2.spec.ts:67:3 › verification gap: visible text changes in copy file › a sealed copy file whose visible text was edited (312.5 km to 999.5 km) fails the check in browser and on Check page (1.8s)
+  ok  22 e2e\blind-test-r3.spec.ts:35:5 › round 3 tester claims: viewports at 390x844 › check page hints stay readable at this screen size (192ms)
+request check (Playwright page.on request): 37 requests, 0 to another origin, 0 with a body, 0 page or console errors
+  ok  23 e2e\blind-test-r3.spec.ts:51:5 › round 3 tester claims: viewports at 390x844 › each signature and the seal circle can scroll fully above the real toolbar (251ms)
+  ok  21 e2e\blind-test-r3.spec.ts:132:5 › round 3 tester claims: viewports at 360x640 › post-seal copy screen: no pen covers form rows and show carbon copy reveals full copy (1.5s)
+  ok  20 e2e\blind-test-r3.spec.ts:74:5 › round 3 tester claims: viewports at 360x640 › long names scroll to both ends and unicode stays intact (2.4s)
+  ok  26 e2e\blind-test-r3.spec.ts:97:5 › round 3 tester claims: viewports at 390x844 › fill screen: scrolled to the signatures, the stamp bar covers no part of the signature boxes or stamp (140ms)
+  ok  18 e2e\blind-test-r3.spec.ts:66:5 › round 3 tester claims: viewports at 360x640 › landing copy rests with no blue fold over the rows in a normal viewport (3.5s)
+  ok  28 e2e\blind-test-r3.spec.ts:35:5 › round 3 tester claims: viewports at 1920x1080 › check page hints stay readable at this screen size (415ms)
+  ok  27 e2e\blind-test-r3.spec.ts:132:5 › round 3 tester claims: viewports at 390x844 › post-seal copy screen: no pen covers form rows and show carbon copy reveals full copy (1.5s)
+  ok  25 e2e\blind-test-r3.spec.ts:74:5 › round 3 tester claims: viewports at 390x844 › long names scroll to both ends and unicode stays intact (2.4s)
+request check (Playwright page.on request): 37 requests, 0 to another origin, 0 with a body, 0 page or console errors
+  ok  29 e2e\blind-test-r3.spec.ts:51:5 › round 3 tester claims: viewports at 1920x1080 › each signature and the seal circle can scroll fully above the real toolbar (858ms)
+  ok  24 e2e\blind-test-r3.spec.ts:66:5 › round 3 tester claims: viewports at 390x844 › landing copy rests with no blue fold over the rows in a normal viewport (3.6s)
+  ok  32 e2e\blind-test-r3.spec.ts:97:5 › round 3 tester claims: viewports at 1920x1080 › fill screen: scrolled to the signatures, the stamp bar covers no part of the signature boxes or stamp (158ms)
+  ok  34 e2e\blind-test-r3.spec.ts:163:3 › round 3 check page copy file hint › verify page file hint explicitly states .html copy file (96ms)
+  ok  35 e2e\blind-test-r3.spec.ts:171:3 › round 3 check page copy file hint › words explain the file step before typing and Enter keeps the missing file message (101ms)
+  ok  33 e2e\blind-test-r3.spec.ts:132:5 › round 3 tester claims: viewports at 1920x1080 › post-seal copy screen: no pen covers form rows and show carbon copy reveals full copy (1.6s)
+  ok  31 e2e\blind-test-r3.spec.ts:74:5 › round 3 tester claims: viewports at 1920x1080 › long names scroll to both ends and unicode stays intact (2.4s)
+  ok  30 e2e\blind-test-r3.spec.ts:66:5 › round 3 tester claims: viewports at 1920x1080 › landing copy rests with no blue fold over the rows in a normal viewport (3.7s)
+request check (Playwright page.on request): 38 requests, 0 to another origin, 0 with a body, 0 page or console errors
+  ok  36 e2e\blind-test.spec.ts:40:5 › landing page, 360x640 › the carbon copy demo comes to rest with the roller off the form (4.3s)
+request check (Playwright page.on request): 38 requests, 0 to another origin, 0 with a body, 0 page or console errors
+  ok  37 e2e\blind-test.spec.ts:52:5 › landing page, 360x640 › the bars of the copy in the loop stay inside the loop and cover no link (4.3s)
+  ok  38 e2e\blind-test.spec.ts:73:5 › landing page, 360x640 › the demo copy shows no button that does nothing (4.3s)
+  ok  42 e2e\blind-test.spec.ts:85:3 › landing page, reduced motion › the still copy shows no roller over the form (133ms)
+  ok  43 e2e\blind-test.spec.ts:96:3 › landing page words › the page says what the seal words are for (112ms)
+request check (Playwright page.on request): 38 requests, 0 to another origin, 0 with a body, 0 page or console errors
+  ok  39 e2e\blind-test.spec.ts:40:5 › landing page, 1920x1080 › the carbon copy demo comes to rest with the roller off the form (4.3s)
+  ok  45 e2e\blind-test.spec.ts:127:3 › app at 390x844 › the stamp bar names the line and says when a number is needed (192ms)
+  ok  46 e2e\blind-test.spec.ts:147:3 › app at 390x844 › scrolled to the end, the stamp bar covers no part of the form (166ms)
+request check (Playwright page.on request): 48 requests, 0 to another origin, 0 with a body, 0 page or console errors
+  ok  44 e2e\blind-test.spec.ts:108:3 › app at 390x844 › the Check page marks the changed line of one torn off copy (1.7s)
+request check (Playwright page.on request): 38 requests, 0 to another origin, 0 with a body, 0 page or console errors
+  ok  40 e2e\blind-test.spec.ts:52:5 › landing page, 1920x1080 › the bars of the copy in the loop stay inside the loop and cover no link (4.3s)
+  ok  48 e2e\blind-test.spec.ts:176:3 › app at 390x844 › a blank form shows two signature boxes with their captions, and both can be signed (969ms)
+  ok  47 e2e\blind-test.spec.ts:160:3 › app at 390x844 › scrolled to the end, the copy bar covers no part of the copy (1.6s)
+  ok  41 e2e\blind-test.spec.ts:73:5 › landing page, 1920x1080 › the demo copy shows no button that does nothing (4.3s)
+  ok  52 e2e\contrast.spec.ts:40:3 › instructions › each instruction has at most 6 words and shows at most three times (257ms)
+  ok  49 e2e\blind-test.spec.ts:192:3 › app at 390x844 › a long name with no spaces stays inside the sealed copy (1.6s)
+request check (Playwright page.on request): 38 requests, 0 to another origin, 0 with a body, 0 page or console errors
+  ok  54 e2e\good-path.spec.ts:148:1 › good path, short: open the sample and seal it (1.5s)
+  ok  50 e2e\contrast.spec.ts:13:5 › 390x844 › body text has a contrast ratio of 4.5 or more on every screen (2.9s)
+  ok  51 e2e\contrast.spec.ts:13:5 › 1280x720 › body text has a contrast ratio of 4.5 or more on every screen (3.0s)
+request check (Playwright page.on request): 72 requests, 0 to another origin, 0 with a body, 0 page or console errors
+  ok  53 e2e\good-path.spec.ts:21:1 › good path: pick, fill, photo, sign twice, press, tear off, verify, change one line (3.2s)
+request check (Playwright page.on request): 48 requests, 0 to another origin, 0 with a body, 0 page or console errors
+  ok  55 e2e\good-path.spec.ts:161:1 › good path, tool loan: pick, fill, sign twice, press, tear off, verify, change the return date (2.6s)
+  ok  56 e2e\layout.spec.ts:18:5 › 360x640 › every control on every screen fits (3.1s)
+  ok  57 e2e\layout.spec.ts:18:5 › 375x667 › every control on every screen fits (3.1s)
+  ok  58 e2e\layout.spec.ts:18:5 › 390x844 › every control on every screen fits (3.1s)
+  ok  59 e2e\layout.spec.ts:18:5 › 412x915 › every control on every screen fits (3.1s)
+  ok  63 e2e\layout.spec.ts:53:3 › top nav at 360 wide › the five buttons sit on one row (113ms)
+  ok  64 e2e\layout.spec.ts:101:3 › keyboard › the Tab key reaches every control, with a visible focus mark (305ms)
+  ok  60 e2e\layout.spec.ts:18:5 › 768x1024 › every control on every screen fits (3.1s)
+  ok  61 e2e\layout.spec.ts:18:5 › 1280x720 › every control on every screen fits (3.1s)
+  ok  62 e2e\layout.spec.ts:18:5 › 1920x1080 › every control on every screen fits (3.0s)
+  ok  65 e2e\layout.spec.ts:152:3 › copy screen sheets, 360x640 › at rest the carbon copy lies under the clipped top copy at the same place, inside 16 px (2.1s)
+  ok  66 e2e\layout.spec.ts:165:3 › copy screen sheets, 360x640 › swap-sheets brings the other sheet to the front, without motion (2.2s)
+request check (Playwright page.on request): 37 requests, 0 to another origin, 0 with a body, 0 page or console errors
+  ok  70 e2e\look.spec.ts:25:3 › fonts › are served from the app origin and the four families are loaded on the fill screen (167ms)
+  ok  67 e2e\layout.spec.ts:179:3 › copy screen sheets, 360x640 › half way through the peel the fold is between the right edge and its rest, and the peel takes 700 ms (2.1s)
+  ok  71 e2e\look.spec.ts:55:3 › fonts › are still there offline, from the service worker cache (227ms)
+  ok  72 e2e\look.spec.ts:98:3 › decorative words › the instruction line is drawn on the fill screen and is not in the page text (188ms)
+  ok  68 e2e\layout.spec.ts:206:3 › copy screen sheets, 360x640, reduced motion › there is no peel and the carbon copy fades in at its rest place (1.6s)
+  ok  74 e2e\look.spec.ts:144:3 › fill screen, 1920x1080 › three columns: the rail, the sheet and the tray do not overlap, are whole in the page, and the stamp is in the tray (182ms)
+  ok  75 e2e\look.spec.ts:169:3 › fill screen, 1920x1080 › the rail holds the wordmark, the tagline and the five nav buttons (192ms)
+  ok  76 e2e\look.spec.ts:185:3 › fill screen, 360x640 › Hold to seal sits in a bar fixed to the bottom of the screen (184ms)
+  ok  77 e2e\look.spec.ts:206:3 › fill screen, 360x640 › the bar does not cover the last form row when the page is scrolled to the end (156ms)
+  ok  78 e2e\look.spec.ts:226:3 › first screen, 390x844 › draws the app name once, in the top bar, and no visible heading has it (110ms)
+  ok  80 e2e\offline.spec.ts:30:1 › offline needs the worker: with the worker blocked an offline reload fails (119ms)
+  ok  69 e2e\layout.spec.ts:222:3 › copy screen sheets, 1920x1080 › at rest the carbon copy lies under the top copy at the same place, with labels above the pad and the swap control in the tray (2.2s)
+  ok  73 e2e\look.spec.ts:107:3 › decorative words › the stamp words and the date are drawn on the sealed sheets and are not in the page text (1.5s)
+request check (Playwright page.on request): 76 requests, 0 to another origin, 0 with a body, 0 page or console errors
+  ok  79 e2e\offline.spec.ts:4:1 › offline: load the app, go offline, reload and seal the sample (1.7s)
+A4 print: 1 pages, 2 images drawn
+request check (Playwright page.on request): 38 requests, 0 to another origin, 0 with a body, 0 page or console errors
+  ok  81 e2e\print.spec.ts:5:3 › print layout on A4: one top copy, seal words and full seal on every page, photos whole (1.7s)
+Letter print: 1 pages, 2 images drawn
+request check (Playwright page.on request): 38 requests, 0 to another origin, 0 with a body, 0 page or console errors
+  ok  82 e2e\print.spec.ts:5:3 › print layout on Letter: one top copy, seal words and full seal on every page, photos whole (1.7s)
+  ok  83 e2e\reveal.spec.ts:83:5 › the pad at rest, 360x640 › the top sheet is clipped over the carbon sheet, with the roll on the fold (2.1s)
+  ok  84 e2e\reveal.spec.ts:99:5 › the pad at rest, 360x640 › the clip is the one in the design, and the roll is the width and angle in the design (2.2s)
+  ok  85 e2e\reveal.spec.ts:116:5 › the pad at rest, 360x640 › swap-sheets shows the whole carbon copy and its label changes, and a second press brings the clip back (2.3s)
+  ok  86 e2e\reveal.spec.ts:149:5 › the pad at rest, 360x640 › every signature path on the carbon sheet is carbon ink #23399B (2.2s)
+  ok  87 e2e\reveal.spec.ts:157:5 › the pad at rest, 360x640 › the peel goes from the right edge to the rest in 700 ms and the carbon ink fades up in 300 ms (1.6s)
+  ok  88 e2e\reveal.spec.ts:83:5 › the pad at rest, 1920x1080 › the top sheet is clipped over the carbon sheet, with the roll on the fold (2.2s)
+  ok  89 e2e\reveal.spec.ts:99:5 › the pad at rest, 1920x1080 › the clip is the one in the design, and the roll is the width and angle in the design (2.2s)
+  ok  90 e2e\reveal.spec.ts:116:5 › the pad at rest, 1920x1080 › swap-sheets shows the whole carbon copy and its label changes, and a second press brings the clip back (2.3s)
+  ok  91 e2e\reveal.spec.ts:149:5 › the pad at rest, 1920x1080 › every signature path on the carbon sheet is carbon ink #23399B (2.2s)
+  ok  92 e2e\reveal.spec.ts:157:5 › the pad at rest, 1920x1080 › the peel goes from the right edge to the rest in 700 ms and the carbon ink fades up in 300 ms (1.6s)
+  ok  93 e2e\reveal.spec.ts:171:3 › the pad, 1920x1080, the three columns › the rail, the pad and the tray do not overlap, are whole in the page, and the tray holds the controls (2.2s)
+  ok  97 e2e\reveal.spec.ts:316:3 › motion that task 20 left out › a typed character inks in over 60 ms and the line does not move (255ms)
+  ok  95 e2e\reveal.spec.ts:265:3 › the pad, 360x640, the two bars › Tear off the copy and Print are in a bar fixed to the bottom, the seal words in a bar fixed to the top (2.2s)
+  ok  99 e2e\reveal.spec.ts:344:3 › the built dist and the font licences › holds the four OFL texts beside the font files (1ms)
+  ok  96 e2e\reveal.spec.ts:287:3 › the pad, 360x640, the two bars › the bars do not cover the last row of controls when scrolled to the end (2.1s)
+  ok  94 e2e\reveal.spec.ts:218:3 › the pad, 1920x1080, the three columns › after Tear off the copy the two sheets are side by side, whole, and do not overlap (2.8s)
+request check (Playwright page.on request): 95 requests, 0 to another origin, 0 with a body, 0 page or console errors
+  ok 102 e2e\site.spec.ts:39:3 › site › the pages link to each other and the privacy page lists the beacon events (462ms)
+request check (Playwright page.on request): 51 requests, 0 to another origin, 0 with a body, 0 page or console errors
+  ok 103 e2e\site.spec.ts:64:3 › site › this build sends no beacon: every request is a GET to the site itself (178ms)
+  ok  98 e2e\reveal.spec.ts:335:3 › motion that task 20 left out › the stamp lifts in 180 ms with a 4 px overshoot after a full hold (1.6s)
+request check (Playwright page.on request): 38 requests, 0 to another origin, 0 with a body, 0 page or console errors
+  ok 101 e2e\site.spec.ts:27:3 › site › the loop does not move with reduced motion and shows the two last steps (1.7s)
+sub path check (Playwright context.on request, Node http server): 109 requests, 0 bad, 0 page or console errors
+  ok 104 e2e\subpath.spec.ts:54:1 › the built site works under /press-hard/: links, offline worker and a sealed prefilled form (2.0s)
+  ok 105 e2e\words.spec.ts:7:1 › no screen shows the words sample, simulated or synthetic (2.9s)
+request check (Playwright page.on request): 38 requests, 0 to another origin, 0 with a body, 0 page or console errors
+  ok 100 e2e\site.spec.ts:8:3 › site › the landing page plays the loop from the real screens, with no tap (7.2s)
+
+  105 passed (1.0m)
