@@ -27,6 +27,9 @@ import { VERDICT_TEXT } from './verify/check.js';
 /** The nav button that stands for each screen. The copy and the tamper screens belong to no button. */
 const CURRENT_PAGE: Record<string, string> = { pick: 'nav-home', fill: 'nav-home', library: 'nav-library', help: 'nav-help' };
 
+/** The part of the address after the hash that opens the prefilled rental return. The landing page links to it. */
+const PREFILLED_HASH = '#prefilled';
+
 async function start(): Promise<void> {
   const root = document.getElementById('root');
   if (root === null) return;
@@ -82,9 +85,14 @@ async function start(): Promise<void> {
         const template = getTemplate(id);
         if (template !== undefined) showFill(template);
       },
-      onSample: () => showFill(templates[0] as Template, structuredClone(sampleRecord), true),
+      onSample: () => showSample(),
     });
     mount(screen.element);
+  }
+
+  /** The prefilled rental return, the same form as the button on the first screen. */
+  function showSample(): void {
+    showFill(templates[0] as Template, structuredClone(sampleRecord), true);
   }
 
   function showFill(template: Template, initialRecord?: HandoverRecord, isSample = false): void {
@@ -199,7 +207,13 @@ async function start(): Promise<void> {
     mount(createHelpScreen().element);
   }
 
-  showPick();
+  // The landing page links to app/#prefilled. The address is cleaned, so that a reload shows the first screen.
+  if (location.hash === PREFILLED_HASH) {
+    history.replaceState(null, '', location.pathname + location.search);
+    showSample();
+  } else {
+    showPick();
+  }
 }
 
 registerWorker();

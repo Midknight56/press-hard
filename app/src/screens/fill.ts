@@ -9,6 +9,10 @@ export const MAX_LINES = 12;
 export const MAX_PHOTOS = 6;
 export const MAX_TEXT = 500;
 const DRAFT_DELAY_MS = 500;
+/** What the bar says after the stamp was let go before its ring was full. */
+const HOLD_HINT = 'Keep holding until the ring fills';
+/** A press on a locked stamp that lasts this long leads to the first missing line without waiting for the release. */
+const LOCKED_HOLD_MS = 400;
 const NUMBER_TEXT = /^-?(0|[1-9][0-9]*)(\.[0-9]{1,3})?$/;
 const PARTIES = ['giver', 'receiver'] as const;
 type Party = (typeof PARTIES)[number];
@@ -124,6 +128,7 @@ export function createFillScreen(options: FillOptions): FillScreen {
   const stampArea = make('div', 'stamp-area');
   const instruction = make('p', undefined, '');
   instruction.setAttribute('data-role', 'instruction');
+  instruction.setAttribute('aria-live', 'polite');
   const stampButton = controlButton('stamp', '');
   stampButton.classList.add('stamp');
   // The stamp picture is an element beside the label, so that the layout test can measure that they do not overlap.
@@ -368,25 +373,68 @@ export function createFillScreen(options: FillOptions): FillScreen {
 
   addText.addEventListener('click', () => addLine('text'));
   addPhotoLine.addEventListener('click', () => addLine('photo'));
+  /** What the bar says after a short press: the stamp has to be held until its ring is full. */
+  function showHoldHint(): void {
+    instruction.hidden = false;
+    instruction.textContent = HOLD_HINT;
+  }
+
+  /** The name of the line that stops the stamp, as it is written on the form. */
+  function missingName(missingId: string): string {
+    if (missingId === 'signature-giver') return 'Giver signature';
+    if (missingId === 'signature-receiver') return 'Receiver signature';
+    if (missingId === 'giver') return 'Giver name';
+    if (missingId === 'receiver') return 'Receiver name';
+    return lines.find((l) => l.id === missingId)?.label ?? 'the marked line';
+  }
+
+  /**
+   * A press on a stamp that is locked: the view goes to the first missing line, the focus goes into it, and the bar says
+   * what is missing. A line with a number that is not a number keeps its own words (Write a number in ...).
+   */
+  function goToMissing(): void {
+    if (destroyed || !locked) return;
+    const missingId = firstMissing(getRecord(), currentTemplate());
+    if (missingId === null) return;
+    const target = element.querySelector('[data-missing="true"]');
+    if (target !== null) {
+      const control = target.querySelector<HTMLElement>('input, select, button');
+      const place: HTMLElement = control ?? (target as HTMLElement);
+      if (typeof place.scrollIntoView === 'function') place.scrollIntoView({ block: 'center' });
+      if (control === null) place.setAttribute('tabindex', '-1');
+      place.focus({ preventScroll: true });
+    }
+    const value = values.get(missingId) ?? null;
+    const badNumber = lines.find((l) => l.id === missingId)?.kind === 'number' && value !== null && value.trim() !== '';
+    instruction.hidden = false;
+    instruction.textContent = badNumber ? missingText(missingId) : `Still missing: ${missingName(missingId)}`;
+  }
+
+  // A hold on a locked stamp does not wait for the release: after a moment the view goes to the first missing line.
+  let lockedHold: ReturnType<typeof setTimeout> | null = null;
+  const endLockedHold = () => {
+    if (lockedHold !== null) clearTimeout(lockedHold);
+    lockedHold = null;
+  };
+  stampButton.addEventListener('pointerdown', () => {
+    endLockedHold();
+    if (locked) lockedHold = setTimeout(goToMissing, LOCKED_HOLD_MS);
+  });
+  for (const type of ['pointerup', 'pointercancel', 'pointerleave']) stampButton.addEventListener(type, endLockedHold);
   stampButton.addEventListener('click', () => {
+    endLockedHold();
     if (!locked) {
-      instruction.textContent = 'Hold down the stamp to seal';
-      say('Hold down the stamp to seal');
+      showHoldHint();
       return;
     }
-    const target = element.querySelector('[data-missing="true"]');
-    (target?.querySelector('input, select, button') as HTMLElement | null | undefined)?.focus();
+    goToMissing();
   });
   stampButton.addEventListener('pointerup', () => {
     if (!locked) {
       const p = Number(stampButton.getAttribute('data-progress') ?? '0');
-      if (p < 1) {
-        instruction.textContent = 'Hold down the stamp to seal';
-        say('Hold down the stamp to seal');
-      }
+      if (p < 1) showHoldHint();
     }
-  });
-  fileInput.addEventListener('change', () => {
+  });  fileInput.addEventListener('change', () => {
     const file = fileInput.files?.[0];
     const field = pendingPhotoField;
     fileInput.value = '';

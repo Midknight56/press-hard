@@ -44,6 +44,14 @@
   background: var(--carbon-ink);
 }
 
+/* The two buttons under the picture: the app, and the app with the prefilled rental return. 12 px or more between them. */
+.hero .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 16px 0 0;
+}
+
 /* The loop is made of the real app screens and is not for touching. */
 .loop {
   position: relative;

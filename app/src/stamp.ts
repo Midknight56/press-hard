@@ -10,6 +10,8 @@ export interface StampOptions {
 }
 
 const TICK_MS = 20;
+/** With reduced motion the meter has this many steps. */
+const STEPS = 4;
 const HOLD_KEYS = [' ', 'Enter'];
 
 /**
@@ -26,7 +28,8 @@ export function createStamp(element: HTMLElement, options: StampOptions): { dest
   element.setAttribute('data-motion', options.reducedMotion ? 'reduced' : 'full');
 
   const show = (progress: number) => {
-    const text = String(Math.round(progress * 1000) / 1000);
+    const shown = options.reducedMotion ? Math.floor(progress * STEPS) / STEPS : progress;
+    const text = String(Math.round(shown * 1000) / 1000);
     element.setAttribute('data-progress', text);
     element.style.setProperty('--progress', text);
   };
@@ -50,6 +53,7 @@ export function createStamp(element: HTMLElement, options: StampOptions): { dest
     if (holding) return;
     if (options.enabled !== undefined && !options.enabled()) return;
     holding = true;
+    element.setAttribute('data-holding', 'true');
     sealed = false;
     startedAt = performance.now();
     show(0);
@@ -67,6 +71,7 @@ export function createStamp(element: HTMLElement, options: StampOptions): { dest
       options.onEarlyRelease();
     }
     holding = false;
+    element.setAttribute('data-holding', 'false');
     sealed = false;
     stopTimers();
     show(0);
@@ -93,12 +98,14 @@ export function createStamp(element: HTMLElement, options: StampOptions): { dest
     ['keyup', onKeyUp],
   ];
   for (const [type, handler] of handlers) element.addEventListener(type, handler);
+  element.setAttribute('data-holding', 'false');
   show(0);
 
   return {
     destroy() {
       for (const [type, handler] of handlers) element.removeEventListener(type, handler);
       holding = false;
+      element.setAttribute('data-holding', 'false');
       stopTimers();
     },
   };

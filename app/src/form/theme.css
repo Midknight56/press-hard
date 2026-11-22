@@ -252,6 +252,8 @@ img.photo {
     background: linear-gradient(90deg, #f3ecdd 0, #f3ecdd 5%, #0c1140 9%, #1b2470 20%, #3345b8 40%, #8fa0f5 50%, #3345b8 60%, #1b2470 82%, #0e1447 100%);
     box-shadow: 18px 0 26px -4px rgb(8 12 50 / 0.55), -3px 0 6px rgb(0 0 0 / 0.28);
     pointer-events: none;
+    /* The roll crosses the copy while the peel plays. When the peel is over it is gone, so that it covers no written text. */
+    animation: roll-away 700ms linear forwards;
   }
 
   /* Between a phone and the wide screen the pad is wider than 328 px, so the fold keeps its share of the width. */
@@ -304,8 +306,9 @@ img.photo {
     --fold-b: -40px;
   }
 
+  /* Hidden, not removed: a roll that is shown again would play its pass over the copy again. */
   .sheets[data-front='carbon'] .roll {
-    display: none;
+    visibility: hidden !important;
   }
 
   /* After Tear off the copy on a wide screen: both copies side by side, each whole. */
@@ -421,6 +424,20 @@ img.photo {
   }
 }
 
+/* The roll is drawn for the 700 ms of the peel and is hidden when the peel ends. It stays hidden. */
+@keyframes roll-away {
+  0%,
+  85% {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
 @keyframes ink-up {
   from {
     opacity: 0;
@@ -438,6 +455,12 @@ img.photo {
 @media (prefers-reduced-motion: reduce) {
   .top-sheet.peel {
     animation: none;
+  }
+
+  /* With reduced motion the roll does not cross the copy at all. */
+  .roll {
+    animation: none;
+    visibility: hidden;
   }
 }
 

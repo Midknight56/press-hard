@@ -309,6 +309,30 @@
     box-shadow: 0 0 0 2.4px #1e1512;
   }
 
+  /* The hold ring: a ring around the wood stamp on the button. It fills with the hold (the number --progress, 0 to 1), and it
+     drains back over 450 ms when the stamp is let go early. While the hold runs the number is exact, so there is no transition.
+     With reduced motion the number moves in steps of a quarter (stamp.ts) and nothing drains. */
+  .stamp .stamp-art {
+    position: relative;
+  }
+
+  .stamp:not([aria-disabled='true']) .stamp-art::after {
+    content: '';
+    position: absolute;
+    inset: -7px;
+    border-radius: 50%;
+    background: conic-gradient(var(--ph-stamp-on-dark) calc(var(--progress, 0) * 360deg), rgb(255 255 255 / 0.32) 0);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 4px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 4px));
+  }
+
+  .stamp {
+    transition: --progress 450ms linear;
+  }
+
+  .stamp[data-holding='true'] {
+    transition: none;
+  }
   /* ---------- Pick ---------- */
   .pick h1 {
     margin: 4px 0 8px;
@@ -1861,6 +1885,10 @@
   .fill.holding .seal-target::after {
     animation: crossfade 150ms linear both;
   }
+
+  .stamp {
+    transition: none;
+  }
 }
 
 .preview-label {
@@ -1868,4 +1896,11 @@
   font: 600 14px/1.25 var(--ph-font-label);
   letter-spacing: 0.08em;
   color: var(--ph-stamp-on-dark);
+}
+
+/* The hold number can move between its values, so that the fill of the stamp button drains back after an early release. */
+@property --progress {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
 }
