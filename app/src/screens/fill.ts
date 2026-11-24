@@ -1,7 +1,7 @@
 import type { Field, HandoverRecord, Photo } from 'core';
 import { renderForm, type FormChange } from '../form/index.js';
 import { browserCodec, MAX_BASE64, MAX_SIDE, photoFromResult, photoSizeKb, resizePhoto, type PhotoCodec } from '../photo.js';
-import { createSignatureBox, type SignatureBox } from '../signature.js';
+import { createSignatureBox, isSigned, realStrokes, type SignatureBox } from '../signature.js';
 import type { Store } from '../store.js';
 import type { Template, TemplateField } from '../templates/types.js';
 
@@ -33,10 +33,21 @@ export interface FillScreen {
   isLocked(): boolean;
   addPhoto(fieldId: string, file: Blob): Promise<void>;
   addLine(kind: 'text' | 'photo'): void;
+  /** Stops saving this form as a draft, for good. Called when the form is sealed. */
+  discardDraft(): void;
   destroy(): void;
 }
 
 const hasStrokes = (strokes: number[][] | undefined) => (strokes ?? []).some((s) => s.length >= 2);
+/** A box counts as signed only by a real mark (see signature.ts). */
+
+/** The plain message for a value that a number line does not allow, or null when the value is allowed or the line has no such rule. */
+export function fieldProblem(line: TemplateField, value: string | null): string | null {
+  if (line.whole === undefined || value === null || value === "") return null;
+  const { min, max } = line.whole;
+  const allowed = /^(0|[1-9][0-9]*)$/.test(value) && Number(value) >= min && Number(value) <= max;
+  return allowed ? null : `Use a whole number from ${min} to ${max}`;
+}
 
 /**
  * The first line that stops the stamp, in form order: giver name, receiver name, each line of the
@@ -59,9 +70,10 @@ export function firstMissing(record: HandoverRecord, template: Template): string
       continue;
     }
     if (line.kind === 'number' && !NUMBER_TEXT.test(value)) return line.id;
+    if (fieldProblem(line, value) !== null) return line.id;
   }
   for (const party of PARTIES) {
-    if (!hasStrokes(record.signatures.find((s) => s.party === party)?.strokes)) return `signature-${party}`;
+    if (!isSigned(record.signatures.find((s) => s.party === party)?.strokes)) return `signature-${party}`;
   }
   return null;
 }
@@ -89,6 +101,7 @@ export function createFillScreen(options: FillOptions): FillScreen {
   const values = new Map<string, string | null>();
   const photoOf = new Map<string, Photo>();
   const sigs = new Map<Party, number[][]>();
+  const aspects = new Map<Party, number>();
   let giver = '';
   let receiver = '';
 
@@ -114,7 +127,10 @@ export function createFillScreen(options: FillOptions): FillScreen {
         values.set(field.id, field.value);
       }
     }
-    for (const s of initial.signatures) sigs.set(s.party, s.strokes.map((x) => [...x]));
+    for (const s of initial.signatures) {
+      sigs.set(s.party, s.strokes.map((x) => [...x]));
+      if (s.aspect !== undefined) aspects.set(s.party, s.aspect);
+    }
   }
 
   const element = make('main', 'screen fill');
@@ -199,7 +215,10 @@ export function createFillScreen(options: FillOptions): FillScreen {
     }
     const signatures = PARTIES.flatMap((party) => {
       const strokes = sigs.get(party);
-      return hasStrokes(strokes) ? [{ party, strokes: (strokes as number[][]).map((s) => [...s]) }] : [];
+      const aspect = aspects.get(party);
+      return isSigned(strokes)
+        ? [{ party, strokes: realStrokes(strokes as number[][]), ...(aspect !== undefined ? { aspect } : {}) }]
+        : [];
     });
     return {
       format: 1,
@@ -214,7 +233,9 @@ export function createFillScreen(options: FillOptions): FillScreen {
 
   const currentTemplate = (): Template => ({ ...template, fields: lines });
 
+  let discarded = false;
   function flushDraft(): void {
+    if (discarded) return;
     if (draftTimer !== null) {
       clearTimeout(draftTimer);
       draftTimer = null;
@@ -224,7 +245,7 @@ export function createFillScreen(options: FillOptions): FillScreen {
       .catch(() => undefined);
   }
   function scheduleDraft(): void {
-    if (destroyed) return;
+    if (destroyed || discarded) return;
     if (draftTimer !== null) clearTimeout(draftTimer);
     draftTimer = setTimeout(flushDraft, DRAFT_DELAY_MS);
   }
@@ -256,6 +277,25 @@ export function createFillScreen(options: FillOptions): FillScreen {
         : element.querySelector(`[data-field="${missingId}"]`);
       target?.setAttribute('data-missing', 'true');
       target?.classList.add('missing');
+    }
+    for (const line of lines) {
+      const row = element.querySelector(`[data-field="${line.id}"]`);
+      if (row === null) continue;
+      const problem = fieldProblem(line, values.get(line.id) ?? null);
+      let message = row.querySelector('[data-role="field-error"]');
+      if (problem === null) {
+        message?.remove();
+        row.querySelector('input')?.removeAttribute('aria-describedby');
+      } else {
+        if (message === null) {
+          message = make('p', 'field-error');
+          message.setAttribute('data-role', 'field-error');
+          message.id = `field-error-${line.id}`;
+          row.append(message);
+          row.querySelector('input')?.setAttribute('aria-describedby', message.id);
+        }
+        message.textContent = problem;
+      }
     }
     stampButton.setAttribute('aria-disabled', String(locked));
     stampButton.setAttribute('data-locked', String(locked));
@@ -315,11 +355,17 @@ export function createFillScreen(options: FillOptions): FillScreen {
       if (slot === null) continue;
       const box = createSignatureBox(slot, {
         initial: sigs.get(party),
+        ...(aspects.has(party) ? { initialAspect: aspects.get(party) as number } : {}),
         onLimit: () => say('The signature box is full.'),
         onChange: () => {
           const strokes = box.strokes();
+          const measured = box.aspect();
+          if (measured !== undefined) aspects.set(party, measured);
           if (hasStrokes(strokes)) sigs.set(party, strokes);
-          else sigs.delete(party);
+          else {
+            sigs.delete(party);
+            aspects.delete(party);
+          }
           refresh();
           scheduleDraft();
         },
@@ -450,6 +496,11 @@ export function createFillScreen(options: FillOptions): FillScreen {
     isLocked: () => locked,
     addPhoto,
     addLine,
+    discardDraft() {
+      discarded = true;
+      if (draftTimer !== null) clearTimeout(draftTimer);
+      draftTimer = null;
+    },
     destroy() {
       if (destroyed) return;
       if (draftTimer !== null) flushDraft();

@@ -67,11 +67,30 @@ async function start(): Promise<void> {
   if (pendingNotice !== null) nav.notice(pendingNotice);
   root.append(nav.element, stage);
 
-  function mount(element: HTMLElement, destroy?: () => void): void {
+  // Every change of screen adds one entry to the browser history, so that Back and Forward move between app screens.
+  // `again` draws the same screen again when its entry comes back. An entry from before a reload is not known: it shows Forms.
+  const entries = new Map<number, () => void>();
+  let entryCount = 0;
+  let popping = false;
+  let currentKey: string | null = null;
+  const STATIC_SCREENS = ['pick', 'library', 'help'];
+
+  function mount(element: HTMLElement, destroy: (() => void) | undefined, again: () => void, quiet = false): void {
     current?.destroy();
     current = { destroy: destroy ?? (() => undefined) };
     stage.replaceChildren(element);
     const key = element.getAttribute('data-screen') ?? 'screen';
+    if (!quiet && !popping) {
+      if (currentKey === null) {
+        entries.set(entryCount, again);
+        history.replaceState({ n: entryCount }, '');
+      } else if (!(currentKey === key && STATIC_SCREENS.includes(key))) {
+        entryCount += 1;
+        entries.set(entryCount, again);
+        history.pushState({ n: entryCount }, '');
+      }
+    }
+    currentKey = key;
     nav.setCurrent(CURRENT_PAGE[key] ?? null);
     for (const line of element.querySelectorAll<HTMLElement>('[data-role="instruction"]')) {
       if (!hints.take(key)) line.hidden = true;
@@ -83,11 +102,17 @@ async function start(): Promise<void> {
     const screen = createPickScreen({
       onPick: (id) => {
         const template = getTemplate(id);
-        if (template !== undefined) showFill(template);
+        if (template === undefined) return;
+        // A form with an unsealed draft opens with the draft filled back in.
+        void store.listDrafts().then((drafts) => {
+          const draft = drafts.filter((d) => d.templateId === id).sort((a, b) => b.updatedAt - a.updatedAt)[0];
+          if (draft === undefined) showFill(template);
+          else showFill(template, draft.record, false, draft.id);
+        });
       },
       onSample: () => showSample(),
     });
-    mount(screen.element);
+    mount(screen.element, undefined, showPick);
   }
 
   /** The prefilled rental return, the same form as the button on the first screen. */
@@ -95,12 +120,22 @@ async function start(): Promise<void> {
     showFill(templates[0] as Template, structuredClone(sampleRecord), true);
   }
 
-  function showFill(template: Template, initialRecord?: HandoverRecord, isSample = false): void {
+  /** Draws a form again when Back or Forward comes to it: the draft it had is filled back in. */
+  function reopenFill(template: Template, draftId: string): void {
+    const quiet = popping;
+    void store.listDrafts().then((drafts) => {
+      const draft = drafts.find((d) => d.id === draftId);
+      showFill(template, draft?.record, false, draftId, quiet);
+    });
+  }
+
+  function showFill(template: Template, initialRecord?: HandoverRecord, isSample = false, resumeId?: string, quiet = false): void {
     beacon.send('form_start', template.id);
+    const draftId = resumeId ?? `draft-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
     const fill = createFillScreen({
       template,
       store,
-      draftId: `draft-${Date.now()}-${Math.floor(Math.random() * 1e6)}`,
+      draftId,
       initialRecord,
     });
     const say = (line: string) => {
@@ -113,6 +148,8 @@ async function start(): Promise<void> {
       now: () => new Date(),
       reducedMotion: prefersReducedMotion(),
       audio,
+      draftId,
+      onSealing: () => fill.discardDraft(),
       onSealed: (record) => {
         beacon.send('sealed', record.form.templateId);
         showCopy(record);
@@ -126,10 +163,15 @@ async function start(): Promise<void> {
       badge.textContent = 'Prefilled';
       fill.element.prepend(badge);
     }
-    mount(fill.element, () => {
-      press.destroy();
-      fill.destroy();
-    });
+    mount(
+      fill.element,
+      () => {
+        press.destroy();
+        fill.destroy();
+      },
+      isSample ? showSample : () => reopenFill(template, draftId),
+      quiet,
+    );
   }
 
   function showCopy(record: HandoverRecord): void {
@@ -137,7 +179,7 @@ async function start(): Promise<void> {
       record,
       reducedMotion: prefersReducedMotion(),
       onTearOff: () => void doTearOff(record, status),
-      onTamper: () => showTamper(record),
+      onTamper: () => showTamper(record, () => showCopy(record)),
       onPrint: () => window.print(),
       onLibrary: () => showLibrary(),
       onNew: () => showPick(),
@@ -157,7 +199,7 @@ async function start(): Promise<void> {
     stored.textContent = `Stored copy: ${VERDICT_TEXT[storedVerdict]}`;
     info.append(stored, size, status);
     screen.element.append(info);
-    mount(screen.element);
+    mount(screen.element, undefined, () => showCopy(record));
   }
 
   async function doTearOff(record: HandoverRecord, status: HTMLElement): Promise<void> {
@@ -175,9 +217,13 @@ async function start(): Promise<void> {
     const screen = createLibraryScreen({
       store,
       onBack: () => showPick(),
+      onContinue: (draft) => {
+        const template = getTemplate(draft.templateId);
+        if (template !== undefined) showFill(template, draft.record, false, draft.id);
+      },
       onTamper: (seal) => {
         void store.getSealed(seal).then((record) => {
-          if (record !== null) showTamper(record);
+          if (record !== null) showTamper(record, showLibrary);
         });
       },
       onOpen: (seal) => {
@@ -196,16 +242,28 @@ async function start(): Promise<void> {
         });
       },
     });
-    mount(screen.element);
+    mount(screen.element, undefined, showLibrary);
   }
 
-  function showTamper(record: HandoverRecord): void {
-    mount(createTamperScreen({ record, onBack: () => showCopy(record) }).element);
+  /** `back` shows the screen that opened the editor. */
+  function showTamper(record: HandoverRecord, back: () => void): void {
+    mount(createTamperScreen({ record, onBack: back }).element, undefined, () => showTamper(record, back));
   }
 
   function showHelp(): void {
-    mount(createHelpScreen().element);
+    mount(createHelpScreen().element, undefined, showHelp);
   }
+
+  window.addEventListener('popstate', (event) => {
+    const n = (event.state as { n?: number } | null)?.n;
+    const render = n === undefined ? undefined : entries.get(n);
+    popping = true;
+    try {
+      (render ?? showPick)();
+    } finally {
+      popping = false;
+    }
+  });
 
   // The landing page links to app/#prefilled. The address is cleaned, so that a reload shows the first screen.
   if (location.hash === PREFILLED_HASH) {

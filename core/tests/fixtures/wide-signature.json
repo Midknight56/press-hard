@@ -1,0 +1,90 @@
+{
+  "format": 1,
+  "form": {
+    "templateId": "tool-loan",
+    "title": "Tool loan"
+  },
+  "sealedAt": null,
+  "parties": {
+    "giver": "Ines Calder",
+    "receiver": "Tobin Larch"
+  },
+  "fields": [
+    {
+      "id": "tool",
+      "label": "Tool",
+      "kind": "text",
+      "value": "Cordless drill"
+    },
+    {
+      "id": "serial",
+      "label": "Marking or serial",
+      "kind": "text",
+      "value": null
+    },
+    {
+      "id": "condition",
+      "label": "Condition",
+      "kind": "choice",
+      "value": "good",
+      "options": [
+        "good",
+        "worn",
+        "damaged"
+      ]
+    },
+    {
+      "id": "return-by",
+      "label": "Return by",
+      "kind": "text",
+      "value": "Friday 5 December"
+    },
+    {
+      "id": "deposit",
+      "label": "Deposit",
+      "kind": "number",
+      "value": "50",
+      "unit": "CA$"
+    },
+    {
+      "id": "notes",
+      "label": "Notes",
+      "kind": "text",
+      "value": null
+    }
+  ],
+  "photos": [],
+  "signatures": [
+    {
+      "party": "giver",
+      "aspect": 3540,
+      "strokes": [
+        [
+          100,
+          300,
+          500,
+          350,
+          900,
+          300,
+          900,
+          400
+        ]
+      ]
+    },
+    {
+      "party": "receiver",
+      "strokes": [
+        [
+          150,
+          500,
+          250,
+          250,
+          350,
+          500,
+          450,
+          250
+        ]
+      ]
+    }
+  ]
+}

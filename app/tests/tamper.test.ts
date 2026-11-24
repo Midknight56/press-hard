@@ -150,7 +150,8 @@ describe('tamper screen', () => {
     type('field-mileage', 'a lot');
     const refused = screen.element.querySelector('[data-role="refused"]') as HTMLElement;
     expect(refused.textContent).not.toBe('');
-    expect(verdict().textContent).toBe('Changed after sealing');
+    // Changed for bug 12 of the 24 Nov bug report: no verdict is shown for a refused value (it was the verdict of the previous value).
+    expect(verdict().textContent).toBe('');
   });
 
   it('leaves the original record untouched', () => {

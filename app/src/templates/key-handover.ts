@@ -5,7 +5,7 @@ export const keyHandover: Template = {
   title: 'Key handover',
   fields: [
     { id: 'address', label: 'Address', kind: 'text', required: true },
-    { id: 'keys', label: 'Number of keys', kind: 'number', unit: 'keys', required: true },
+    { id: 'keys', label: 'Number of keys', kind: 'number', unit: 'keys', whole: { min: 0, max: 99 }, required: true },
     { id: 'fob', label: 'Door fob', kind: 'choice', options: ['yes', 'no'], required: true },
     { id: 'meter', label: 'Meter reading', kind: 'text', required: false },
     { id: 'notes', label: 'Notes', kind: 'text', required: false },

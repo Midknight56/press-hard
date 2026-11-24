@@ -27,6 +27,11 @@ export interface Photo {
 export interface Signature {
   party: 'giver' | 'receiver';
   strokes: number[][];
+  /**
+   * The width of the box the signature was drawn in, divided by its height, times 1000, as a whole number
+   * from 100 to 20000. Absent in copies made before it existed: those are drawn in a square, as before.
+   */
+  aspect?: number;
 }
 
 export interface HandoverRecord {

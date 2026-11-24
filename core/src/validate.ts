@@ -161,6 +161,10 @@ function checkSignature(problems: string[], path: string, signature: unknown, pa
   } else {
     parties.add(party);
   }
+  const aspect = signature.aspect;
+  if (aspect !== undefined && !(typeof aspect === 'number' && Number.isInteger(aspect) && aspect >= 100 && aspect <= 20000)) {
+    problems.push(`${path}.aspect: must be a whole number from 100 to 20000`);
+  }
   const strokes = signature.strokes;
   if (!Array.isArray(strokes)) {
     problems.push(`${path}.strokes: must be a list`);

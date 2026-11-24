@@ -15,6 +15,10 @@ export interface PressOptions {
   /** One line that names the first problem. */
   onProblem(line: string): void;
   audio?: { stamp(): void };
+  /** The draft this record came from. Sealing removes it. */
+  draftId?: string;
+  /** Called when the seal is made, before the record is stored. */
+  onSealing?: () => void;
 }
 
 /** Turns a problem text of `validateRecord` into one line that names the form line. */
@@ -52,8 +56,9 @@ export function attachPress(options: PressOptions): { destroy(): void } {
         return;
       }
       options.audio?.stamp();
+      options.onSealing?.();
       store
-        .saveSealed(result.record)
+        .saveSealed(result.record, options.draftId)
         .catch(() => undefined)
         .then(() => options.onSealed(result.record));
     },

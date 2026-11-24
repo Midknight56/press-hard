@@ -81,7 +81,7 @@ function diffPhotos(out: Difference[], a: Photo[], b: Photo[]): void {
 
 function diffSignatures(out: Difference[], a: Signature[], b: Signature[]): void {
   const strokeHash = (s: Signature | undefined): string | null =>
-    s === undefined ? null : utf8Hash(asText(s.strokes) ?? 'null');
+    s === undefined ? null : utf8Hash((asText(s.strokes) ?? 'null') + (s.aspect === undefined ? '' : `@${s.aspect}`));
   const inB = new Map(b.map((s) => [s.party, s]));
   const inA = new Map(a.map((s) => [s.party, s]));
   for (const sa of a) compare(out, `signatures.${sa.party}`, strokeHash(sa), strokeHash(inB.get(sa.party)));

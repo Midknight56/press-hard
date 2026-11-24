@@ -1,20 +1,22 @@
 import { sealWords } from 'core';
-import type { Store } from '../store.js';
+import type { Draft, Store } from '../store.js';
 
 export interface LibraryOptions {
   store: Store;
+  /** Opens an unfinished draft again. */
+  onContinue?(draft: Draft): void;
   onOpen(seal: string): void;
   onTearOff(seal: string): void;
   onTamper?(seal: string): void;
   onBack(): void;
 }
 
-function button(control: string, text: string, onClick: () => void): HTMLButtonElement {
+function button(control: string, text: string, onClick: (self: HTMLButtonElement) => void): HTMLButtonElement {
   const b = document.createElement('button');
   b.type = 'button';
   b.textContent = text;
   b.setAttribute('data-control', control);
-  b.addEventListener('click', onClick);
+  b.addEventListener('click', () => onClick(b));
   return b;
 }
 
@@ -41,26 +43,52 @@ export function createLibraryScreen(options: LibraryOptions): {
   const dialogHolder = document.createElement('div');
   element.append(button('back', 'Back', options.onBack), list, dialogHolder);
 
-  function askDelete(seal: string, words: string): void {
+  function askDelete(question: string, remove: () => Promise<void>, opener: HTMLButtonElement): void {
     const box = document.createElement('div');
     box.setAttribute('role', 'dialog');
     box.setAttribute('aria-modal', 'true');
     box.className = 'confirm';
     box.setAttribute('data-box', 'card');
     const text = document.createElement('p');
-    text.textContent = `Delete ${words} from this device?`;
+    text.textContent = question;
     text.id = 'confirm-text';
     box.setAttribute('aria-labelledby', 'confirm-text');
-    const close = () => {
-      box.remove();
+    // Focus stays inside the open box. Escape closes it from anywhere and focus goes back to the button that opened it.
+    const onDocumentKey = (event: KeyboardEvent) => {
+      if (!box.isConnected) {
+        document.removeEventListener('keydown', onDocumentKey, true);
+        return;
+      }
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        close(true);
+      }
     };
-    const cancel = button('cancel-delete', 'Keep it', close);
+    const close = (restoreFocus: boolean) => {
+      document.removeEventListener('keydown', onDocumentKey, true);
+      box.remove();
+      if (restoreFocus) opener.focus();
+    };
+    const cancel = button('cancel-delete', 'Keep it', () => close(true));
     const confirm = button('confirm-delete', 'Delete', () => {
-      close();
-      void store.deleteSealed(seal).then(refresh);
+      close(false);
+      void remove().then(refresh);
     });
+    document.addEventListener('keydown', onDocumentKey, true);
     box.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') close();
+      if (event.key !== 'Tab') return;
+      const first = cancel;
+      const last = confirm;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      } else if (!box.contains(document.activeElement)) {
+        event.preventDefault();
+        first.focus();
+      }
     });
     box.append(text, cancel, confirm);
     dialogHolder.replaceChildren(box);
@@ -69,7 +97,25 @@ export function createLibraryScreen(options: LibraryOptions): {
 
   async function refresh(): Promise<void> {
     const entries = await store.listSealed();
+    const drafts = (await store.listDrafts()).sort((a, b) => b.updatedAt - a.updatedAt);
     list.replaceChildren();
+    for (const draft of drafts) {
+      const key = draft.id.replace(/[^a-z0-9]/gi, '').slice(-8);
+      const row = document.createElement('article');
+      row.className = 'record';
+      row.setAttribute('data-box', 'card');
+      row.setAttribute('data-role', 'draft');
+      const info = document.createElement('p');
+      info.textContent = `Not sealed: ${draft.record.form.title}, ${new Date(draft.updatedAt).toISOString().slice(0, 10)}`;
+      row.append(
+        info,
+        button(`draft-continue-${key}`, 'Continue', () => options.onContinue?.(draft)),
+        button(`draft-delete-${key}`, 'Delete', (self) =>
+          askDelete('Delete this unfinished form from this device?', () => store.deleteDraft(draft.id), self),
+        ),
+      );
+      list.append(row);
+    }
     if (entries.length === 0) {
       const empty = document.createElement('p');
       empty.setAttribute('data-role', 'empty');
@@ -91,7 +137,9 @@ export function createLibraryScreen(options: LibraryOptions): {
         button(`open-${key}`, 'View', () => options.onOpen(entry.seal)),
         button(`tear-off-${key}`, 'Tear off', () => options.onTearOff(entry.seal)),
         ...(options.onTamper ? [button(`tamper-${key}`, 'Try to change', () => options.onTamper?.(entry.seal))] : []),
-        button(`delete-${key}`, 'Delete', () => askDelete(entry.seal, words)),
+        button(`delete-${key}`, 'Delete', (self) =>
+          askDelete(`Delete ${words} from this device?`, () => store.deleteSealed(entry.seal), self),
+        ),
       );
       list.append(row);
     }

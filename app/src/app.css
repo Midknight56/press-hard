@@ -338,6 +338,32 @@ button,
   border: 2px dashed var(--rule);
 }
 
+.signature-slot::after {
+  content: attr(data-hint);
+  position: absolute;
+  bottom: 4px;
+  left: 8px;
+  color: #55524a;
+  font-size: 0.85rem;
+  pointer-events: none;
+}
+
+.signature-slot .pen-dot {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  box-sizing: border-box;
+  border: 2px solid #b3261e;
+  border-radius: 50%;
+  background: transparent;
+  pointer-events: none;
+}
+
+.signature-slot .pen-dot[data-pen='down'] {
+  background: #b3261e;
+}
+
 .signature-slot::before {
   content: attr(data-caption);
   position: absolute;
@@ -365,4 +391,12 @@ button,
 .line[data-optional='true'] > .label::after {
   content: ' optional';
   font-weight: 400;
+}
+
+/* The message next to a number line that holds a value it does not allow. */
+.field-error {
+  margin: 4px 0 0;
+  color: #9b1c1c;
+  font-size: 0.95rem;
+  font-weight: 600;
 }

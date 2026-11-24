@@ -37,7 +37,7 @@ const checkScript = (): string =>
     '  if (!main) return true;',
     '  try {',
     '    var h1 = main.querySelector("h1");',
-    '    if (!h1 || h1.textContent.trim() !== record.form.title) return false;',
+    '    if (!h1 || h1.textContent !== record.form.title) return false;',
     '    var meta = main.querySelector("p.meta");',
     '    if (!meta || !meta.textContent.includes(record.sealedAt)) return false;',
     '    var dls = main.querySelectorAll("dl");',
@@ -45,15 +45,15 @@ const checkScript = (): string =>
     '    var peopleDts = dls[0].querySelectorAll(":scope > dt");',
     '    var peopleDds = dls[0].querySelectorAll(":scope > dd");',
     '    if (peopleDts.length !== 2 || peopleDds.length !== 2) return false;',
-    '    if (peopleDts[0].textContent.trim() !== "Giver" || peopleDds[0].textContent.trim() !== record.parties.giver) return false;',
-    '    if (peopleDts[1].textContent.trim() !== "Receiver" || peopleDds[1].textContent.trim() !== record.parties.receiver) return false;',
+    '    if (peopleDts[0].textContent !== "Giver" || peopleDds[0].textContent !== record.parties.giver) return false;',
+    '    if (peopleDts[1].textContent !== "Receiver" || peopleDds[1].textContent !== record.parties.receiver) return false;',
     '    var fieldDts = dls[1].querySelectorAll(":scope > dt");',
     '    var fieldDds = dls[1].querySelectorAll(":scope > dd");',
     '    if (fieldDts.length !== record.fields.length || fieldDds.length !== record.fields.length) return false;',
     '    var shownPhotos = {};',
     '    for (var i = 0; i < record.fields.length; i++) {',
     '      var f = record.fields[i];',
-    '      if (fieldDts[i].textContent.trim() !== f.label) return false;',
+    '      if (fieldDts[i].textContent !== f.label) return false;',
     '      var dd = fieldDds[i];',
     '      if (f.kind === "photo") {',
     '        var photo = null;',
@@ -61,20 +61,20 @@ const checkScript = (): string =>
     '          if (record.photos[p].digest === f.photoDigest) { photo = record.photos[p]; break; }',
     '        }',
     '        if (!photo) {',
-    '          if (dd.textContent.trim() !== "No photo") return false;',
+    '          if (dd.textContent !== "No photo") return false;',
     '        } else if (shownPhotos[photo.digest]) {',
-    '          if (dd.textContent.trim() !== "Same photo as shown above") return false;',
+    '          if (dd.textContent !== "Same photo as shown above") return false;',
     '        } else {',
     '          shownPhotos[photo.digest] = true;',
     '          var img = dd.querySelector("img");',
     '          var cap = dd.querySelector("figcaption");',
-    '          if (!img || !cap || cap.textContent.trim() !== f.label) return false;',
+    '          if (!img || !cap || cap.textContent !== f.label) return false;',
     '          if (img.getAttribute("src") !== "data:image/jpeg;base64," + photo.dataBase64) return false;',
     '          if (img.getAttribute("width") !== String(photo.width) || img.getAttribute("height") !== String(photo.height)) return false;',
     '        }',
     '      } else {',
     '        var expectedVal = (f.value === null || f.value === "") ? "Not filled" : (f.value + (f.kind === "number" && f.unit ? " " + f.unit : ""));',
-    '        if (dd.textContent.trim() !== expectedVal) return false;',
+    '        if (dd.textContent !== expectedVal) return false;',
     '      }',
     '    }',
     '    var figures = main.querySelectorAll("figure");',
@@ -86,7 +86,7 @@ const checkScript = (): string =>
     '      for (var fIdx = 0; fIdx < figures.length; fIdx++) {',
     '        var fig = figures[fIdx];',
     '        var capEl = fig.querySelector("figcaption");',
-    '        if (capEl && capEl.textContent.trim() === label) {',
+    '        if (capEl && capEl.textContent === label) {',
     '          var svg = fig.querySelector("svg");',
     '          if (svg && svg.getAttribute("aria-label") === "Signature of " + label) {',
     '            found = true;',
@@ -98,8 +98,8 @@ const checkScript = (): string =>
     '    }',
     '    var wordsEl = main.querySelector(".seal .words");',
     '    var hashEl = main.querySelector(".seal .hash");',
-    '    if (!hashEl || hashEl.textContent.trim() !== record.seal) return false;',
-    '    if (!wordsEl || wordsEl.textContent.trim() !== sealWords(record.seal)) return false;',
+    '    if (!hashEl || hashEl.textContent !== record.seal) return false;',
+    '    if (!wordsEl || wordsEl.textContent !== sealWords(record.seal)) return false;',
     '    return true;',
     '  } catch (err) {',
     '    return false;',
@@ -137,11 +137,11 @@ h2 { margin: 20px 0 6px; font-size: 1.05rem; }
 dl { margin: 0; }
 dt { margin-top: 10px; font-weight: 600; }
 dd { margin: 2px 0 0; overflow-wrap: anywhere; }
-.empty { color: #77736a; }
+.empty { color: #66625a; }
 img { display: block; max-width: 100%; height: auto; border: 1px solid #8a857a; }
 figure { margin: 8px 0; }
 figcaption { font-size: 0.9rem; color: #55524a; }
-svg { display: block; width: 100%; max-width: 320px; height: auto; aspect-ratio: 1 / 1; border-bottom: 1px solid #8a857a; }
+svg { display: block; width: 100%; max-width: 320px; height: auto; border-bottom: 1px solid #8a857a; }
 .seal { margin-top: 20px; padding: 12px; border: 2px solid currentColor; }
 .words { margin: 0; font-size: 1.3rem; font-weight: 700; overflow-wrap: anywhere; }
 .hash { margin: 6px 0 0; font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; overflow-wrap: anywhere; }
@@ -158,20 +158,24 @@ function renderPhoto(photo: Photo, alt: string): string {
 }
 
 function renderSignature(signature: Signature, name: string): string {
+  // A signature with an aspect is drawn in a view box of the same shape as the box it was signed in.
+  // One without (a copy made before) is drawn in a square, as it always was.
+  const height = signature.aspect === undefined ? 1000 : Math.round(1000000 / signature.aspect);
+  const y = (n: number): number => (signature.aspect === undefined ? n : Math.round((n * height) / 1000));
   const shapes = signature.strokes
     .map((stroke) => {
       if (stroke.length === 2) {
-        return `<circle cx="${stroke[0]}" cy="${stroke[1]}" r="4" fill="currentColor"/>`;
+        return `<circle cx="${stroke[0]}" cy="${y(stroke[1] as number)}" r="4" fill="currentColor"/>`;
       }
       const points: string[] = [];
-      for (let i = 0; i + 1 < stroke.length; i += 2) points.push(`${stroke[i]},${stroke[i + 1]}`);
+      for (let i = 0; i + 1 < stroke.length; i += 2) points.push(`${stroke[i]},${y(stroke[i + 1] as number)}`);
       return `<polyline points="${points.join(' ')}" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
     })
     .join('');
   const who = signature.party === 'giver' ? 'Giver' : 'Receiver';
   const label = `${who}: ${name}`;
   return (
-    `<figure><svg viewBox="0 0 1000 1000" role="img" aria-label="${escapeHtml('Signature of ' + label)}">${shapes}</svg>` +
+    `<figure><svg viewBox="0 0 1000 ${height}" role="img" aria-label="${escapeHtml('Signature of ' + label)}">${shapes}</svg>` +
     `<figcaption>${escapeHtml(label)}</figcaption></figure>`
   );
 }

@@ -67,13 +67,20 @@ export function createTamperScreen(options: TamperOptions): { element: HTMLEleme
 
   const holder = make('div', 'form-holder');
 
-  function update(): void {
+  /** isRefused: the field holds a value that is not allowed. Then no verdict and no mark is shown, because none belongs to what is on screen. */
+  function update(isRefused = false): void {
+    for (const line of holder.querySelectorAll('.line.changed')) line.classList.remove('changed');
+    for (const note of holder.querySelectorAll('[data-role="diff"]')) note.remove();
+    if (isRefused) {
+      verdict.textContent = '';
+      verdict.className = 'verdict';
+      verdict.removeAttribute('data-verdict');
+      return;
+    }
     const result = checkDuplicate(original, current);
     verdict.textContent = VERDICT_TEXT[result.verdict];
     verdict.className = `verdict verdict-${result.verdict}`;
     verdict.setAttribute('data-verdict', result.verdict);
-    for (const line of holder.querySelectorAll('.line.changed')) line.classList.remove('changed');
-    for (const note of holder.querySelectorAll('[data-role="diff"]')) note.remove();
     for (const id of result.marked) {
       const line = holder.querySelector(`[data-field="${id}"]`);
       if (line === null) continue;
@@ -95,8 +102,10 @@ export function createTamperScreen(options: TamperOptions): { element: HTMLEleme
       refused.textContent = '';
     } else {
       refused.textContent = edited.line;
+      // The refusal sits under the field it is about.
+      holder.querySelector(`[data-field="${line}"]`)?.append(refused);
     }
-    update();
+    update(!edited.ok);
   }
 
   const form = renderForm(current, { mode: 'edit', template, onChange });

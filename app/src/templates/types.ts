@@ -4,6 +4,8 @@ export interface TemplateField {
   kind: 'text' | 'choice' | 'number' | 'photo';
   options?: string[];
   unit?: string;
+  /** For a number line: only a whole number from min to max is allowed. */
+  whole?: { min: number; max: number };
   required: boolean;
 }
 

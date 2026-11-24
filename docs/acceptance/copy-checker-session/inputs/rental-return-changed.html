@@ -18,11 +18,11 @@ h2 { margin: 20px 0 6px; font-size: 1.05rem; }
 dl { margin: 0; }
 dt { margin-top: 10px; font-weight: 600; }
 dd { margin: 2px 0 0; overflow-wrap: anywhere; }
-.empty { color: #77736a; }
+.empty { color: #66625a; }
 img { display: block; max-width: 100%; height: auto; border: 1px solid #8a857a; }
 figure { margin: 8px 0; }
 figcaption { font-size: 0.9rem; color: #55524a; }
-svg { display: block; width: 100%; max-width: 320px; height: auto; aspect-ratio: 1 / 1; border-bottom: 1px solid #8a857a; }
+svg { display: block; width: 100%; max-width: 320px; height: auto; border-bottom: 1px solid #8a857a; }
 .seal { margin-top: 20px; padding: 12px; border: 2px solid currentColor; }
 .words { margin: 0; font-size: 1.3rem; font-weight: 700; overflow-wrap: anywhere; }
 .hash { margin: 6px 0 0; font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; overflow-wrap: anywhere; }
@@ -32,7 +32,7 @@ svg { display: block; width: 100%; max-width: 320px; height: auto; aspect-ratio:
 </style>
 </head>
 <body class="paper-top">
-<main>
+<main data-lines="form.title=c6e0a28cc1783c64aa9ba7f0c40faf0afed393e20999114bb45c1d3b59f180af;parties.giver=496c7c4c0d91ba3ad87331b03da7949b5863fd3e456bf91acc6f8351104c9f20;parties.receiver=5f36714cedfaabda834c1a6a440a7d0fab49fdf15364787b4487985beaca3565;fields.item=2ad93c715100ed9fa117325e2da85852c6a755f76b184d6f1f6caabea63f2763;fields.plate=af67b9e70098143186cea935e4ceb8becada96982a5f169e68d3f3c569251f0f;fields.mileage=74b10b6ba2fed109586fce8c67502bdbf581bfd97a01fc6a98fcc44ffe44e0ad;fields.fuel=0f4c97981b8bbc29ca025b918151d6535aaec8b0284889981768315486efe071;fields.damage=4a0d276235c239aef5c155d9ebe08dfcc714887044f89426f812f48b1882757a;fields.notes=461e94601a4630122eded54dd1a9ae8a90775a909d4d8bdacd845353a4dc4387;fields.photo-front=b63d01dad280c409c0f458117c94cdd8814e70c42e633c875fca6b6cc378a684;fields.photo-rear=19301f4d277416bf959855dd80ddd2e12c3ead77f37f0fb861b1c6370e3e21b9;photos.7a711577dd23bf33f4350f9c1f5bab9c0b8238fc580a058c4a7b719b2440b579=a6643e615b53dca94242e27d1fe158416844625b6f70d49def59bc732fc1dbc3;photos.4022024ff418e05a4e56580fd23aca443caf186cc1137d92fdbe3d6aa78c2ecc=022013b81966eb8a5909fe0dfd79e422392d6e2af5900da57ca017a4b7ac4c94;signatures.giver=ccf4ff957920ecd743057b8edfb37b3d578d427f75ee8072ccbb0b20769dcecf;signatures.receiver=7fb3c4e4f390741391eaa58ab6b26fe7858d4d93f6842fa0a1dd6038b19018f0;sealedAt=f0b3c2ae50d7e0124a6de7b9429a14fd76b0990b3e1b9fde685ee11f08fe6781">
 <h1>Rental return</h1>
 <p class="meta">Top copy. Sealed at 2026-11-16T09:30:00Z.</p>
 <h2>People</h2>
@@ -167,13 +167,132 @@ function canonicalValue(value, topLevel) {
 function canonicalText(record) {
     return canonicalValue(record, true);
 }
+const WORDS = [
+    'amber', 'apple', 'arrow', 'atlas', 'bacon', 'badge', 'baker', 'basil',
+    'beach', 'beard', 'bench', 'berry', 'bison', 'blade', 'bloom', 'board',
+    'bonus', 'boxer', 'brass', 'bread', 'brick', 'broom', 'brush', 'cabin',
+    'cable', 'camel', 'candle', 'canoe', 'cargo', 'cedar', 'chair', 'chalk',
+    'charm', 'chess', 'chief', 'cider', 'cliff', 'clock', 'cloud', 'clover',
+    'coast', 'cobra', 'cocoa', 'coral', 'crane', 'crown', 'daisy', 'dance',
+    'delta', 'denim', 'diver', 'dragon', 'drift', 'drum', 'eagle', 'earth',
+    'ember', 'engine', 'fable', 'falcon', 'fancy', 'fence', 'ferry', 'fiber',
+    'field', 'finch', 'flame', 'flint', 'flour', 'forest', 'fossil', 'frost',
+    'garden', 'garlic', 'gecko', 'ginger', 'glove', 'goat', 'grape', 'gravel',
+    'grove', 'guitar', 'hammer', 'harbor', 'hazel', 'heron', 'honey', 'horse',
+    'hotel', 'icing', 'igloo', 'inlet', 'iris', 'ivory', 'jacket', 'jelly',
+    'jewel', 'judge', 'kayak', 'kettle', 'kiosk', 'kite', 'koala', 'ladder',
+    'lagoon', 'lamp', 'lemon', 'lilac', 'linen', 'lobby', 'lotus', 'lunar',
+    'maple', 'marble', 'meadow', 'melon', 'mango', 'mirror', 'mocha', 'moose',
+    'mouse', 'nacho', 'navy', 'needle', 'nest', 'noble', 'north', 'novel',
+    'nutmeg', 'oasis', 'olive', 'onion', 'opal', 'orbit', 'otter', 'oven',
+    'paddle', 'panda', 'paper', 'peach', 'pearl', 'pepper', 'piano', 'pilot',
+    'plum', 'polar', 'pond', 'poppy', 'prism', 'pump', 'quail', 'quartz',
+    'quill', 'quilt', 'rabbit', 'radio', 'raven', 'reef', 'ridge', 'river',
+    'robin', 'rocket', 'rope', 'rose', 'ruby', 'saddle', 'safari', 'sage',
+    'sail', 'salmon', 'sand', 'scarf', 'shell', 'sheep', 'silk', 'silver',
+    'sketch', 'slate', 'snow', 'solar', 'spice', 'spoon', 'spring', 'squid',
+    'stamp', 'steam', 'stone', 'storm', 'sugar', 'sunny', 'swan', 'table',
+    'tango', 'tea', 'tiger', 'timber', 'toast', 'tulip', 'tunnel', 'turtle',
+    'umber', 'valley', 'velvet', 'violet', 'walnut', 'water', 'wheat', 'willow',
+    'window', 'winter', 'wolf', 'wool', 'yacht', 'yarn', 'yellow', 'zebra',
+    'zinc', 'acorn', 'anchor', 'birch', 'cactus', 'dune', 'elm', 'fern',
+    'aspen', 'bagel', 'beetle', 'bottle', 'cherry', 'comet', 'copper', 'cotton',
+    'dingo', 'dock', 'fig', 'flute', 'goose', 'gull', 'hawk', 'jaguar',
+    'lark', 'lime', 'lynx', 'mint', 'moth', 'oak', 'pine', 'plank',
+    'rain', 'sky', 'tree', 'vine', 'wagon', 'zest', 'maize', 'robe',
+];
 
+function sealWords(sealHex) {
+  if (typeof sealHex !== "string" || !/^[0-9a-f]{64}$/.test(sealHex)) return "";
+  var words = [];
+  for (var i = 0; i < 4; i++) {
+    var byte = parseInt(sealHex.slice(i * 2, i * 2 + 2), 16);
+    words.push(WORDS[byte]);
+  }
+  return words.join("-");
+}
+function checkVisible(record, main) {
+  if (!main) return true;
+  try {
+    var h1 = main.querySelector("h1");
+    if (!h1 || h1.textContent !== record.form.title) return false;
+    var meta = main.querySelector("p.meta");
+    if (!meta || !meta.textContent.includes(record.sealedAt)) return false;
+    var dls = main.querySelectorAll("dl");
+    if (dls.length < 2) return false;
+    var peopleDts = dls[0].querySelectorAll(":scope > dt");
+    var peopleDds = dls[0].querySelectorAll(":scope > dd");
+    if (peopleDts.length !== 2 || peopleDds.length !== 2) return false;
+    if (peopleDts[0].textContent !== "Giver" || peopleDds[0].textContent !== record.parties.giver) return false;
+    if (peopleDts[1].textContent !== "Receiver" || peopleDds[1].textContent !== record.parties.receiver) return false;
+    var fieldDts = dls[1].querySelectorAll(":scope > dt");
+    var fieldDds = dls[1].querySelectorAll(":scope > dd");
+    if (fieldDts.length !== record.fields.length || fieldDds.length !== record.fields.length) return false;
+    var shownPhotos = {};
+    for (var i = 0; i < record.fields.length; i++) {
+      var f = record.fields[i];
+      if (fieldDts[i].textContent !== f.label) return false;
+      var dd = fieldDds[i];
+      if (f.kind === "photo") {
+        var photo = null;
+        for (var p = 0; p < record.photos.length; p++) {
+          if (record.photos[p].digest === f.photoDigest) { photo = record.photos[p]; break; }
+        }
+        if (!photo) {
+          if (dd.textContent !== "No photo") return false;
+        } else if (shownPhotos[photo.digest]) {
+          if (dd.textContent !== "Same photo as shown above") return false;
+        } else {
+          shownPhotos[photo.digest] = true;
+          var img = dd.querySelector("img");
+          var cap = dd.querySelector("figcaption");
+          if (!img || !cap || cap.textContent !== f.label) return false;
+          if (img.getAttribute("src") !== "data:image/jpeg;base64," + photo.dataBase64) return false;
+          if (img.getAttribute("width") !== String(photo.width) || img.getAttribute("height") !== String(photo.height)) return false;
+        }
+      } else {
+        var expectedVal = (f.value === null || f.value === "") ? "Not filled" : (f.value + (f.kind === "number" && f.unit ? " " + f.unit : ""));
+        if (dd.textContent !== expectedVal) return false;
+      }
+    }
+    var figures = main.querySelectorAll("figure");
+    for (var s = 0; s < record.signatures.length; s++) {
+      var sig = record.signatures[s];
+      var who = sig.party === "giver" ? "Giver" : "Receiver";
+      var label = who + ": " + record.parties[sig.party];
+      var found = false;
+      for (var fIdx = 0; fIdx < figures.length; fIdx++) {
+        var fig = figures[fIdx];
+        var capEl = fig.querySelector("figcaption");
+        if (capEl && capEl.textContent === label) {
+          var svg = fig.querySelector("svg");
+          if (svg && svg.getAttribute("aria-label") === "Signature of " + label) {
+            found = true;
+            break;
+          }
+        }
+      }
+      if (!found) return false;
+    }
+    var wordsEl = main.querySelector(".seal .words");
+    var hashEl = main.querySelector(".seal .hash");
+    if (!hashEl || hashEl.textContent !== record.seal) return false;
+    if (!wordsEl || wordsEl.textContent !== sealWords(record.seal)) return false;
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
 var stamp = document.getElementById('stamp');
 var ok = false;
 try {
   var record = JSON.parse(document.getElementById('record').textContent);
   var seal = sha256Hex(new TextEncoder().encode(canonicalText(record)));
   ok = typeof record.seal === 'string' && record.seal === seal;
+  if (ok && typeof document !== 'undefined') {
+    var main = typeof document.querySelector === 'function' ? document.querySelector('main') : null;
+    if (main && !checkVisible(record, main)) ok = false;
+  }
 } catch (e) {
   ok = false;
 }
