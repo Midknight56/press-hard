@@ -16,7 +16,7 @@ export function precacheList(files: string[]): string[] {
     if (file === 'sw.js' || file.endsWith('.map')) continue;
     if (file === 'index.html') list.push('./');
     else if (file.endsWith('/index.html')) list.push(`./${file.slice(0, -'index.html'.length)}`);
-    else if (file.startsWith('assets/')) list.push(`./${file}`);
+    else if (file.startsWith('assets/') || file.startsWith('examples/')) list.push(`./${file}`);
   }
   return [...new Set(list)].sort();
 }

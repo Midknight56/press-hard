@@ -18,7 +18,8 @@ import { createLibraryScreen } from './screens/library.js';
 import { attachPress } from './screens/press.js';
 import { createPickScreen } from './screens/pick.js';
 import { createTamperScreen } from './screens/tamper.js';
-import { prepareCopy, tearOff } from './share.js';
+import { copyFileName, prepareCopy, tearOff } from './share.js';
+import { runTearOff } from './tear-status.js';
 import { openStore, type Store } from './store.js';
 import { getTemplate, templates, type Template } from './templates/index.js';
 import { sampleRecord } from './templates/sample.js';
@@ -178,7 +179,7 @@ async function start(): Promise<void> {
     const screen = createCopyScreen({
       record,
       reducedMotion: prefersReducedMotion(),
-      onTearOff: () => void doTearOff(record, status),
+      onTearOff: () => void doTearOff(record, screen.status),
       onTamper: () => showTamper(record, () => showCopy(record)),
       onPrint: () => window.print(),
       onLibrary: () => showLibrary(),
@@ -189,28 +190,25 @@ async function start(): Promise<void> {
     const size = document.createElement('p');
     size.setAttribute('data-role', 'size');
     size.textContent = `File size: ${prepareCopy(record).sizeLine}`;
-    const status = document.createElement('p');
-    status.setAttribute('data-role', 'tear-status');
-    status.setAttribute('role', 'status');
     const stored = document.createElement('p');
     stored.setAttribute('data-role', 'stored-verdict');
     const storedVerdict = verifyRecord(record);
     stored.setAttribute('data-verdict', storedVerdict);
     stored.textContent = `Stored copy: ${VERDICT_TEXT[storedVerdict]}`;
-    info.append(stored, size, status);
+    info.append(stored, size);
     screen.element.append(info);
     mount(screen.element, undefined, () => showCopy(record));
   }
 
-  async function doTearOff(record: HandoverRecord, status: HTMLElement): Promise<void> {
-    try {
-      const result = await tearOff(record);
-      if (result !== 'cancelled') beacon.send('tear_off', record.form.templateId);
-      status.textContent =
-        result === 'shared' ? 'Shared.' : result === 'downloaded' ? 'Copy saved to your downloads.' : 'Share cancelled.';
-    } catch {
-      status.textContent = 'The copy could not be saved.';
-    }
+  /** Tears off the copy and writes the result into status. Each try builds the same file from the same record. */
+  function doTearOff(record: HandoverRecord, status: HTMLElement): Promise<void> {
+    return runTearOff(status, () => tearOff(record), {
+      fileName: copyFileName(record),
+      persistent: () => store.persistent,
+      onDone: (result) => {
+        if (result !== 'cancelled') beacon.send('tear_off', record.form.templateId);
+      },
+    });
   }
 
   function showLibrary(): void {
@@ -234,10 +232,17 @@ async function start(): Promise<void> {
       onTearOff: (seal) => {
         void store.getSealed(seal).then((record) => {
           if (record === null) return;
-          const status = document.createElement('p');
-          status.setAttribute('data-role', 'tear-status');
-          status.setAttribute('role', 'status');
-          screen.element.append(status);
+          // The result sits in the row of the record, next to its Tear off button.
+          const row = screen.element.querySelector(`[data-control="tear-off-${seal.slice(0, 8)}"]`)?.parentElement ?? screen.element;
+          let status = row.querySelector<HTMLElement>('[data-role="tear-status"]');
+          if (status === null) {
+            status = document.createElement('div');
+            status.className = 'tear-status';
+            status.setAttribute('data-role', 'tear-status');
+            status.setAttribute('role', 'status');
+            status.setAttribute('aria-live', 'polite');
+            row.append(status);
+          }
           return doTearOff(record, status);
         });
       },

@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
@@ -88,6 +88,20 @@ function filesOf(dir: string): string[] {
   );
 }
 
+/** The two example copies of mcp/demo are copied into dist/examples/ as they are, byte for byte, for the Compare two copies page. */
+function exampleCopies(): Plugin {
+  return {
+    name: 'example-copies',
+    apply: 'build',
+    closeBundle() {
+      mkdirSync(resolve(outDir, 'examples'), { recursive: true });
+      for (const name of ['rental-return-good.html', 'rental-return-changed.html']) {
+        copyFileSync(resolve(repo, 'mcp/demo', name), resolve(outDir, 'examples', name));
+      }
+    },
+  };
+}
+
 /** Writes the list of built files and the cache name into dist/sw.js, after every page is in place. */
 function serviceWorker(): Plugin {
   return {
@@ -111,7 +125,7 @@ export default defineConfig({
   // Relative paths, so that dist/ works from the root of a host or from any sub path.
   base: './',
   publicDir: false,
-  plugins: [productName(), privacyList(), fontLicences(), placePages(), serviceWorker()],
+  plugins: [productName(), privacyList(), fontLicences(), placePages(), exampleCopies(), serviceWorker()],
   build: {
     outDir,
     emptyOutDir: true,

@@ -52,6 +52,19 @@
   margin: 16px 0 0;
 }
 
+/* The two ways to try, above the picture: one under the other, so that both are in the first view. */
+.hero .try-actions {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  margin: 0 0 16px;
+}
+
+.hero .try-actions .nav-link {
+  justify-content: center;
+  text-align: center;
+}
+
 /* The loop is made of the real app screens and is not for touching. */
 .loop {
   position: relative;

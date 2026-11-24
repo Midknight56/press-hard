@@ -11,6 +11,10 @@ export interface SealedEntry {
   seal: string;
   title: string;
   sealedAt: string;
+  /** The first text field, read from the stored record. */
+  item: string;
+  giver: string;
+  receiver: string;
 }
 
 export interface Store {
@@ -53,9 +57,29 @@ function sameRecord(draft: HandoverRecord, sealed: HandoverRecord): boolean {
   return plain(draft) === plain(sealed);
 }
 
+/** The value of the first text field of a record, or an empty text. */
+function firstText(record: HandoverRecord): string {
+  const field = record.fields.find((f) => f.kind === 'text');
+  return typeof field?.value === 'string' ? field.value : '';
+}
+
+/** True when the item or a name holds the typed text. Case does not matter. An empty text matches all. */
+export function entryMatches(entry: SealedEntry, query: string): boolean {
+  const needle = query.trim().toLowerCase();
+  if (needle === '') return true;
+  return [entry.item, entry.giver, entry.receiver].some((t) => t.toLowerCase().includes(needle));
+}
+
 function sortedEntries(records: HandoverRecord[]): SealedEntry[] {
   return records
-    .map((r) => ({ seal: r.seal as string, title: r.form.title, sealedAt: r.sealedAt ?? '' }))
+    .map((r) => ({
+      seal: r.seal as string,
+      title: r.form.title,
+      sealedAt: r.sealedAt ?? '',
+      item: firstText(r),
+      giver: r.parties.giver,
+      receiver: r.parties.receiver,
+    }))
     .sort((a, b) => (a.sealedAt < b.sealedAt ? 1 : a.sealedAt > b.sealedAt ? -1 : 0));
 }
 

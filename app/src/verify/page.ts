@@ -9,6 +9,8 @@ function make<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string,
   return node;
 }
 
+export const EXAMPLE_LABEL = 'Example: two copies of one rental return';
+
 const show = (value: string | null) => (value === null ? 'nothing' : value);
 
 /** The verify page. It reads every file as text and draws every value as text. */
@@ -20,6 +22,8 @@ export interface VerifyPageOptions {
 export function createVerifyPage(options: VerifyPageOptions = {}): {
   element: HTMLElement;
   loadFiles(files: File[]): Promise<void>;
+  /** Checks the example copies. They are not chosen by the visitor: the file picker stays empty and a label says they are examples. */
+  loadExample(files: File[]): Promise<void>;
   ready(): Promise<void>;
 } {
   const element = make('main', 'screen verify');
@@ -61,6 +65,9 @@ export function createVerifyPage(options: VerifyPageOptions = {}): {
   const typedHint = make('p', 'field-hint', 'Choose a copy file first. The four words on the copy. They show it is the copy you were given.');
   typedHint.id = 'verify-typed-hint';
   typedInput.setAttribute('aria-describedby', typedHint.id);
+
+  const exampleLabel = make('p', 'example-label', EXAMPLE_LABEL);
+  exampleLabel.setAttribute('data-role', 'example-label');
 
   const result = make('div', 'verify-result');
   result.setAttribute('aria-live', 'polite');
@@ -182,8 +189,11 @@ export function createVerifyPage(options: VerifyPageOptions = {}): {
     return first.record.form.templateId;
   }
 
-  function loadFiles(files: File[]): Promise<void> {
-    fileNames.textContent = files.length === 0 ? 'No file chosen' : files.map((f) => f.name).join(', ');
+  function load(files: File[], example: boolean): Promise<void> {
+    if (example) fileHint.after(exampleLabel);
+    else exampleLabel.remove();
+    if (example) fileInput.value = '';
+    fileNames.textContent = files.length === 0 ? 'No file chosen' : example ? 'No file chosen' : files.map((f) => f.name).join(', ');
     if (files.length > 2) {
       // The page compares at most two copies. With more, it checks none and says so.
       texts = [];
@@ -198,7 +208,7 @@ export function createVerifyPage(options: VerifyPageOptions = {}): {
       .then((loaded) => {
         texts = loaded;
         const templateId = render();
-        if (templateId !== null) options.onChecked?.(templateId);
+        if (templateId !== null && !example) options.onChecked?.(templateId);
       })
       .catch(() => {
         texts = [];
@@ -210,6 +220,9 @@ export function createVerifyPage(options: VerifyPageOptions = {}): {
     pending = run;
     return run;
   }
+
+  const loadFiles = (files: File[]) => load(files, false);
+  const loadExample = (files: File[]) => load(files, true);
 
   fileInput.addEventListener('change', () => {
     void loadFiles(Array.from(fileInput.files ?? []));
@@ -224,5 +237,5 @@ export function createVerifyPage(options: VerifyPageOptions = {}): {
     if (dropped.length > 0) void loadFiles(dropped);
   });
 
-  return { element, loadFiles, ready: () => pending };
+  return { element, loadFiles, loadExample, ready: () => pending };
 }

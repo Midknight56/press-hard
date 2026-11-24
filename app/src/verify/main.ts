@@ -21,4 +21,19 @@ if (root !== null) {
     if (!hints.take('verify')) line.hidden = true;
   }
   root.append(nav.element, page.element);
+
+// The landing page links to verify/#compare. The two example copies are files of the site, kept for offline use.
+if (location.hash === '#compare') {
+  history.replaceState(null, '', location.pathname + location.search);
+  const names = ['rental-return-good.html', 'rental-return-changed.html'];
+  void Promise.all(
+    names.map(async (name) => {
+      const response = await fetch(new URL(`../examples/${name}`, location.href));
+      if (!response.ok) throw new Error(name);
+      return new File([await response.blob()], name, { type: 'text/html' });
+    }),
+  )
+    .then((files) => page.loadExample(files))
+    .catch(() => undefined);
+}
 }

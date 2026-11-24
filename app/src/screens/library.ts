@@ -1,5 +1,5 @@
 import { sealWords } from 'core';
-import type { Draft, Store } from '../store.js';
+import { entryMatches, type Draft, type SealedEntry, type Store } from '../store.js';
 
 export interface LibraryOptions {
   store: Store;
@@ -41,7 +41,22 @@ export function createLibraryScreen(options: LibraryOptions): {
   const list = document.createElement('div');
   list.className = 'library-list';
   const dialogHolder = document.createElement('div');
-  element.append(button('back', 'Back', options.onBack), list, dialogHolder);
+  const searchWrap = document.createElement('div');
+  searchWrap.className = 'library-search';
+  searchWrap.hidden = true;
+  const searchLabel = document.createElement('label');
+  searchLabel.htmlFor = 'library-search';
+  searchLabel.textContent = 'Find by item or name';
+  const search = document.createElement('input');
+  search.type = 'search';
+  search.id = 'library-search';
+  search.setAttribute('data-control', 'library-search');
+  search.autocomplete = 'off';
+  search.maxLength = 200;
+  searchWrap.append(searchLabel, search);
+  element.append(button('back', 'Back', options.onBack), searchWrap, list, dialogHolder);
+  let shownEntries: SealedEntry[] = [];
+  let shownDrafts: Draft[] = [];
 
   function askDelete(question: string, remove: () => Promise<void>, opener: HTMLButtonElement): void {
     const box = document.createElement('div');
@@ -96,8 +111,16 @@ export function createLibraryScreen(options: LibraryOptions): {
   }
 
   async function refresh(): Promise<void> {
-    const entries = await store.listSealed();
-    const drafts = (await store.listDrafts()).sort((a, b) => b.updatedAt - a.updatedAt);
+    shownEntries = await store.listSealed();
+    shownDrafts = (await store.listDrafts()).sort((a, b) => b.updatedAt - a.updatedAt);
+    render();
+  }
+
+  /** Draws the list from what was read last, with only the sealed records that match the search box. */
+  function render(): void {
+    const drafts = shownDrafts;
+    const entries = shownEntries.filter((entry) => entryMatches(entry, search.value));
+    searchWrap.hidden = shownEntries.length === 0;
     list.replaceChildren();
     for (const draft of drafts) {
       const key = draft.id.replace(/[^a-z0-9]/gi, '').slice(-8);
@@ -118,8 +141,13 @@ export function createLibraryScreen(options: LibraryOptions): {
     }
     if (entries.length === 0) {
       const empty = document.createElement('p');
-      empty.setAttribute('data-role', 'empty');
-      empty.textContent = 'No sealed records yet.';
+      if (shownEntries.length === 0) {
+        empty.setAttribute('data-role', 'empty');
+        empty.textContent = 'No sealed records yet.';
+      } else {
+        empty.setAttribute('data-role', 'no-match');
+        empty.textContent = 'No record matches';
+      }
       list.append(empty);
       return;
     }
@@ -132,8 +160,18 @@ export function createLibraryScreen(options: LibraryOptions): {
       row.setAttribute('data-role', 'record');
       const info = document.createElement('p');
       info.textContent = `${entry.title}, ${entry.sealedAt.slice(0, 10)}, ${words}`;
+      const item = document.createElement('p');
+      item.className = 'record-detail';
+      item.setAttribute('data-role', 'record-item');
+      item.textContent = `Item: ${entry.item === '' ? 'none' : entry.item}`;
+      const names = document.createElement('p');
+      names.className = 'record-detail';
+      names.setAttribute('data-role', 'record-names');
+      names.textContent = `Given by ${entry.giver}, received by ${entry.receiver}`;
       row.append(
         info,
+        item,
+        names,
         button(`open-${key}`, 'View', () => options.onOpen(entry.seal)),
         button(`tear-off-${key}`, 'Tear off', () => options.onTearOff(entry.seal)),
         ...(options.onTamper ? [button(`tamper-${key}`, 'Try to change', () => options.onTamper?.(entry.seal))] : []),
@@ -144,6 +182,8 @@ export function createLibraryScreen(options: LibraryOptions): {
       list.append(row);
     }
   }
+
+  search.addEventListener('input', render);
 
   return { element, ready: refresh(), refresh };
 }
