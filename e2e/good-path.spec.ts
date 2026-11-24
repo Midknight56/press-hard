@@ -69,7 +69,7 @@ test('good path: pick, fill, photo, sign twice, press, tear off, verify, change 
   expect(parsed.record.photos).toHaveLength(1);
   expect(parsed.record.photos[0]?.width).toBe(1600);
   expect(parsed.record.photos[0]?.height).toBe(1200);
-  await expect(page.locator('[data-role="tear-status"]')).toHaveText('Copy saved to your downloads.');
+  await expect(page.locator('[data-role="tear-status"]')).toHaveText(`Saved as ${copy.fileName}. Give this file to the other person.`);
 
   // Try to change this copy: edit one line of a duplicate and see the broken seal.
   await page.click('[data-control="tamper"]');

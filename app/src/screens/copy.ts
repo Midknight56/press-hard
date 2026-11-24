@@ -37,7 +37,7 @@ function sheetLabel(text: string): HTMLElement {
  * The top sheet peels up and to the left to show the whole carbon copy, holds, and settles at its rest place. With reduced motion nothing peels and the
  * carbon copy appears with a plain fade at its rest place.
  */
-export function createCopyScreen(options: CopyOptions): { element: HTMLElement } {
+export function createCopyScreen(options: CopyOptions): { element: HTMLElement; status: HTMLElement } {
   const { record, reducedMotion } = options;
   if (record.seal === undefined) throw new TypeError('createCopyScreen: the record has no seal');
 
@@ -139,6 +139,13 @@ export function createCopyScreen(options: CopyOptions): { element: HTMLElement }
     );
   }
   if (options.onPrint) bar.append(action('print', 'Print', options.onPrint));
+  // The result of Tear off sits in the bar, beside the button, so that it is in view when the button is.
+  const status = document.createElement('div');
+  status.className = 'tear-status';
+  status.setAttribute('data-role', 'tear-status');
+  status.setAttribute('role', 'status');
+  status.setAttribute('aria-live', 'polite');
+  if (options.onTearOff) bar.append(status);
   if (options.onTamper) actions.append(action('tamper', 'Try to change this copy', options.onTamper));
   if (options.onLibrary) actions.append(action('library', 'Library', options.onLibrary));
   if (options.onNew) actions.append(action('new-form', 'New form', options.onNew));
@@ -169,5 +176,5 @@ export function createCopyScreen(options: CopyOptions): { element: HTMLElement }
   marginBox.textContent =
     `@page { @bottom-center { content: ${css('Seal words: ' + sealWords(record.seal))} "\\A " ${css('Seal: ' + record.seal)}; white-space: pre; font-size: 8pt; color: #000; vertical-align: top; padding-top: 3mm; } }`;
   element.append(marginBox);
-  return { element };
+  return { element, status };
 }

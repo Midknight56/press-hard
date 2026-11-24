@@ -263,6 +263,32 @@ button,
   margin: 16px 0;
 }
 
+.library-search {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 12px 0;
+}
+
+.library-search input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+}
+
+.library-search[hidden] {
+  display: none;
+}
+
+.record .record-detail {
+  font-weight: 400;
+}
+
 .verify-result {
   margin: 16px 0;
 }
@@ -399,4 +425,10 @@ button,
   color: #9b1c1c;
   font-size: 0.95rem;
   font-weight: 600;
+}
+
+/* The label of the two example copies on the check page. */
+.example-label {
+  margin: 12px 0;
+  font-weight: 700;
 }

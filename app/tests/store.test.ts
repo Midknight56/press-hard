@@ -9,6 +9,8 @@ function sealed(time: string, giver = 'Mara Oduya'): HandoverRecord {
   if (!result.ok) throw new Error(result.problems.join('; '));
   return result.record;
 }
+/** The item and names a list entry now carries, read from the record. */
+const who = (giver: string) => ({ item: 'Cargo trailer, 2 m', giver, receiver: 'Tobin Larch' });
 const draft = (id: string, updatedAt = 1): Draft => ({
   id,
   templateId: 'rental-return',
@@ -57,8 +59,8 @@ describe('store with IndexedDB', () => {
     await store.saveSealed(older);
     await store.saveSealed(newer);
     expect(await store.listSealed()).toEqual([
-      { seal: newer.seal, title: 'Rental return', sealedAt: '2026-11-17T09:30:00Z' },
-      { seal: older.seal, title: 'Rental return', sealedAt: '2026-11-16T09:30:00Z' },
+      { seal: newer.seal, title: 'Rental return', sealedAt: '2026-11-17T09:30:00Z', ...who('Newer Giver') },
+      { seal: older.seal, title: 'Rental return', sealedAt: '2026-11-16T09:30:00Z', ...who('Older Giver') },
     ]);
     expect(await store.getSealed(older.seal as string)).toEqual(older);
     await store.deleteSealed(older.seal as string);
