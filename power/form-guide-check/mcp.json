@@ -1,0 +1,16 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "formguide": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "-e",
+        "const { pathToFileURL } = require('node:url'); const { join } = require('node:path'); const repo = process.env.PRESS_HARD_REPO; if (!repo) { console.error('form-guide-check power: set PRESS_HARD_REPO to the folder of the Press Hard repository.'); process.exit(1); } process.chdir(repo); import(pathToFileURL(join(repo, 'mcp', 'dist', 'formguide.js')).href);"
+      ],
+      "env": {
+        "PRESS_HARD_REPO": "${PRESS_HARD_REPO}"
+      }
+    }
+  }
+}

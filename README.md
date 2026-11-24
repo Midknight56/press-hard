@@ -48,7 +48,7 @@ npm run build
 | Suite | Tests | Result |
 | --- | --- | --- |
 | core: record, seal, copy file, compare, README and steering checks | 283 | pass |
-| mcp: copycheck server | 31 | pass |
+| mcp: copycheck and formguide servers | 50 | pass |
 | app: screens, store, art | 504 | pass |
 | browser: good path, bad path, layout, carbon copy, carbon copy reveal, fonts and look, contrast, print, offline, site, keyboard signing, drafts, back button, words on screen, sub path, accessibility scan | 153 | pass |
 
@@ -77,6 +77,8 @@ An automated axe scan (`axe-core` 4.14.1, through `@axe-core/playwright` 4.14.0)
 **Property based testing (PBT).** 26 properties: 7 from the design and 19 derived from the requirements. They cover the copy file round trip, the seal changing when any field changes, the seal words, the canonical text, the record limits and the compare. No property found a bug in the finished code. To prove they can fail, two faults were put in by hand and then removed: dropping the key sort in the canonical text failed property 1, and a broken value compare failed property 6.
 
 **Kiro powers.** `power/press-hard` is a Kiro power in the Agent Plugins format. It packs the `copycheck` tools and a skill, `handover-records`, with the rules for checking a copy. It was installed with `kiro-cli powers install`, one headless session used it from a plain question and called `verify_copy` twice and `diff_copies` once, then it was uninstalled (`docs/acceptance/power-session/`).
+
+`power/form-guide-check` is a second power. Its tool, `check_form_guides`, checks the "Pick a form" step in both guides and the form count on the privacy page against the forms people can pick, and gives the file and line of each mismatch. After install, one headless session called it twice from a plain question. It found that the Kiro guide left out Tool loan at c31dbf5, when the fifth form was added, and that the guide at c5daa57 listed all five (`docs/acceptance/form-guide-check/`).
 
 **Model test.** The same spec task ran on Auto, `claude-sonnet-5.5` and `gpt-5.6-luna`. All three passed the full check. They took 4 min 1 s, 7 min 48 s and 17 min 34 s, and used 2.99, 10.00 and 6.54 credits (read from Kiro's session files). `docs/acceptance/model-test/` has the table.
 
