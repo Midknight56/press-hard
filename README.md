@@ -23,7 +23,7 @@ Category: Resurrection. Built with Kiro CLI, IDE, Web and Crew: six specs, four 
 ## How it works
 
 1. Pick a form: rental return, key handover, item sold as seen, tool loan, or a blank form.
-2. Fill it. Add up to 6 photos. Both people sign.
+2. Fill it. Add photos of the item. Both people sign.
 3. Press and hold the stamp. The record is sealed.
 4. Tear off the copy. It is one HTML file. The seal is shown as four words.
 5. Later, anyone can check a copy at the verify page. A changed copy no longer matches its seal, and the changed line is shown.
@@ -47,10 +47,10 @@ npm run build
 
 | Suite | Tests | Result |
 | --- | --- | --- |
-| core: record, seal, copy file, compare, README and steering checks | 263 | pass |
+| core: record, seal, copy file, compare, README and steering checks | 283 | pass |
 | mcp: copycheck server | 31 | pass |
-| app: screens, store, art | 439 | pass |
-| browser: good path, bad path, layout, carbon copy, carbon copy reveal, fonts and look, contrast, print, offline, site, words on screen, sub path, accessibility scan | 64 | pass |
+| app: screens, store, art | 504 | pass |
+| browser: good path, bad path, layout, carbon copy, carbon copy reveal, fonts and look, contrast, print, offline, site, keyboard signing, drafts, back button, words on screen, sub path, accessibility scan | 153 | pass |
 
 ## Accessibility
 

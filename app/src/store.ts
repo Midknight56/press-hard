@@ -1,4 +1,4 @@
-import type { HandoverRecord } from 'core';
+import { canonicalText, type HandoverRecord } from 'core';
 
 export interface Draft {
   id: string;
@@ -16,9 +16,12 @@ export interface SealedEntry {
 export interface Store {
   saveDraft(draft: Draft): Promise<void>;
   listDrafts(): Promise<Draft[]>;
-  saveSealed(record: HandoverRecord): Promise<void>;
+  /** Stores a sealed record. With draftId, the draft it came from is removed in the same step. */
+  saveSealed(record: HandoverRecord, draftId?: string): Promise<void>;
+  deleteDraft(id: string): Promise<void>;
   listSealed(): Promise<SealedEntry[]>;
   getSealed(seal: string): Promise<HandoverRecord | null>;
+  /** Removes the sealed record and any draft that holds the same record. */
   deleteSealed(seal: string): Promise<void>;
   /** False when the memory fallback is in use. */
   readonly persistent: boolean;
@@ -40,6 +43,16 @@ function requireSeal(record: HandoverRecord): string {
   return record.seal;
 }
 
+/** True when a draft holds the same record as a sealed one: the same text once the time and the seal are left out. */
+function sameRecord(draft: HandoverRecord, sealed: HandoverRecord): boolean {
+  const plain = (r: HandoverRecord): string => {
+    const { seal: _seal, ...rest } = r;
+    void _seal;
+    return canonicalText({ ...rest, sealedAt: null });
+  };
+  return plain(draft) === plain(sealed);
+}
+
 function sortedEntries(records: HandoverRecord[]): SealedEntry[] {
   return records
     .map((r) => ({ seal: r.seal as string, title: r.form.title, sealedAt: r.sealedAt ?? '' }))
@@ -56,9 +69,13 @@ function createMemoryStore(): Omit<Store, 'persistent'> {
     async listDrafts() {
       return [...drafts.values()].map((d) => structuredClone(d));
     },
-    async saveSealed(record) {
+    async saveSealed(record, draftId) {
       const seal = requireSeal(record);
       if (!sealed.has(seal)) sealed.set(seal, structuredClone(record));
+      if (draftId !== undefined) drafts.delete(draftId);
+    },
+    async deleteDraft(id) {
+      drafts.delete(id);
     },
     async listSealed() {
       return sortedEntries([...sealed.values()]);
@@ -68,6 +85,10 @@ function createMemoryStore(): Omit<Store, 'persistent'> {
       return found === undefined ? null : structuredClone(found);
     },
     async deleteSealed(seal) {
+      const found = sealed.get(seal);
+      if (found !== undefined) {
+        for (const [id, draft] of drafts) if (sameRecord(draft.record, found)) drafts.delete(id);
+      }
       sealed.delete(seal);
     },
   };
@@ -168,13 +189,21 @@ export async function openStore(options: StoreOptions = {}): Promise<Store> {
         (d) => run<Draft[]>(d, 'drafts', 'readonly', (s) => s.getAll()),
         (m) => m.listDrafts(),
       ),
-    saveSealed: async (record) => {
+    deleteDraft: (id) =>
+      use(
+        async (d) => {
+          await run(d, 'drafts', 'readwrite', (s) => s.delete(id));
+        },
+        (m) => m.deleteDraft(id),
+      ),
+    saveSealed: async (record, draftId) => {
       const seal = requireSeal(record);
       await use(
         (d) =>
           new Promise<void>((resolve, reject) => {
-            const tx = d.transaction('sealed', 'readwrite');
+            const tx = d.transaction(['sealed', 'drafts'], 'readwrite');
             const objects = tx.objectStore('sealed');
+            if (draftId !== undefined) tx.objectStore('drafts').delete(draftId);
             // A record already stored under this seal is never overwritten.
             const existing = objects.count(seal);
             existing.onsuccess = () => {
@@ -184,7 +213,7 @@ export async function openStore(options: StoreOptions = {}): Promise<Store> {
             tx.onerror = () => reject(new Error('transaction failed'));
             tx.onabort = () => reject(new Error('transaction aborted'));
           }),
-        (m) => m.saveSealed({ ...record, seal }),
+        (m) => m.saveSealed({ ...record, seal }, draftId),
       );
     },
     listSealed: () =>
@@ -199,9 +228,26 @@ export async function openStore(options: StoreOptions = {}): Promise<Store> {
       ),
     deleteSealed: (seal) =>
       use(
-        async (d) => {
-          await run(d, 'sealed', 'readwrite', (s) => s.delete(seal));
-        },
+        (d) =>
+          new Promise<void>((resolve, reject) => {
+            const tx = d.transaction(['sealed', 'drafts'], 'readwrite');
+            const objects = tx.objectStore('sealed');
+            const drafts = tx.objectStore('drafts');
+            const found = objects.get(seal);
+            found.onsuccess = () => {
+              const record = found.result as HandoverRecord | undefined;
+              if (record !== undefined) {
+                const all = drafts.getAll();
+                all.onsuccess = () => {
+                  for (const draft of all.result as Draft[]) if (sameRecord(draft.record, record)) drafts.delete(draft.id);
+                };
+              }
+              objects.delete(seal);
+            };
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(new Error('transaction failed'));
+            tx.onabort = () => reject(new Error('transaction aborted'));
+          }),
         (m) => m.deleteSealed(seal),
       ),
   };

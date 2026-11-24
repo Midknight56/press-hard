@@ -623,6 +623,19 @@
     touch-action: none;
   }
 
+  /* A box that counts as signed has a solid edge. */
+  .form .signature-slot[data-signed='true'] {
+    border-style: solid;
+  }
+
+  .form .signature-slot::after {
+    bottom: 6px;
+    left: 8px;
+    color: var(--ph-print);
+    font: 600 12px/1.2 var(--ph-font-label);
+    letter-spacing: 0.05em;
+  }
+
   .form .signature-slot::before {
     top: 6px;
     left: 8px;

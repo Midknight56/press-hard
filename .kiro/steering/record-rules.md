@@ -26,6 +26,10 @@ These rules apply to `core/` and `mcp/`.
 - The check script inside a copy file is built from `core/src/sha256.ts` and `core/src/canonical.ts`. It is never written by hand a second time.
 - `<` inside the embedded JSON is written as the six characters backslash, `u`, `0`, `0`, `3`, `c` (the JSON escape `\u003c`), so that no text in a record can end the script element.
 
+## Signatures
+- A signature has `party` and `strokes` (whole numbers 0 to 1000). It may also have `aspect`: the width of the box it was drawn in over its height, times 1000, a whole number from 100 to 20000. The seal covers it like every other key.
+- A signature without `aspect` is drawn in a square. A copy made before `aspect` existed keeps its seal and its look. A signature with `aspect` is drawn in the same shape as the box it was drawn in, on every screen, in the copy file and in print.
+
 ## Tests come first
 - Write the failing test before the code. Run it and see it fail.
 - Every bug becomes a fixture record under `core/tests/fixtures/` and a test.

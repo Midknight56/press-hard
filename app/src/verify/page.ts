@@ -184,7 +184,17 @@ export function createVerifyPage(options: VerifyPageOptions = {}): {
 
   function loadFiles(files: File[]): Promise<void> {
     fileNames.textContent = files.length === 0 ? 'No file chosen' : files.map((f) => f.name).join(', ');
-    const run = Promise.all(files.slice(0, 2).map((f) => f.text()))
+    if (files.length > 2) {
+      // The page compares at most two copies. With more, it checks none and says so.
+      texts = [];
+      result.replaceChildren();
+      const many = make('p', 'verify-error', `Choose one or two copy files. You chose ${files.length}.`);
+      many.setAttribute('data-role', 'too-many');
+      result.append(many);
+      pending = Promise.resolve();
+      return pending;
+    }
+    const run = Promise.all(files.map((f) => f.text()))
       .then((loaded) => {
         texts = loaded;
         const templateId = render();

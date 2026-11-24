@@ -71,13 +71,16 @@ function photoImage(photo: Photo): HTMLImageElement | null {
 
 function signatureSvg(signature: Signature): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('viewBox', '0 0 1000 1000');
-  svg.setAttribute('preserveAspectRatio', 'none');
+  // A signature with an aspect keeps the shape of the box it was signed in. One without (a copy made before) fills its box.
+  const height = signature.aspect === undefined ? 1000 : Math.round(1000000 / signature.aspect);
+  const y = (n: number): number => (signature.aspect === undefined ? n : Math.round((n * height) / 1000));
+  svg.setAttribute('viewBox', `0 0 1000 ${height}`);
+  svg.setAttribute('preserveAspectRatio', signature.aspect === undefined ? 'none' : 'xMidYMid meet');
   svg.setAttribute('class', 'signature');
   svg.setAttribute('data-signature', signature.party);
   for (const stroke of signature.strokes) {
     const points: string[] = [];
-    for (let i = 0; i + 1 < stroke.length; i += 2) points.push(`${stroke[i]},${stroke[i + 1]}`);
+    for (let i = 0; i + 1 < stroke.length; i += 2) points.push(`${stroke[i]},${y(stroke[i + 1] as number)}`);
     const polyline = document.createElementNS(SVG_NS, 'polyline');
     polyline.setAttribute('points', points.join(' '));
     svg.append(polyline);

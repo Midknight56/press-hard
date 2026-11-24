@@ -42,9 +42,11 @@ function choose(selector: string, value: string): void {
 }
 function sign(party: 'giver' | 'receiver'): void {
   const slot = root().querySelector(`[data-signature-slot="${party}"]`) as HTMLElement;
-  slot.dispatchEvent(new MouseEvent('pointerdown', { clientX: 1, clientY: 1 }));
-  slot.dispatchEvent(new MouseEvent('pointermove', { clientX: 5, clientY: 5 }));
-  slot.dispatchEvent(new MouseEvent('pointerup', { clientX: 5, clientY: 5 }));
+  // A real line across the box. A tap or a tiny move does not count as signed (bug 5 of the 24 Nov bug report).
+  slot.getBoundingClientRect = () => ({ width: 200, height: 100, left: 0, top: 0, right: 200, bottom: 100, x: 0, y: 0, toJSON: () => ({}) });
+  slot.dispatchEvent(new MouseEvent('pointerdown', { clientX: 10, clientY: 10 }));
+  slot.dispatchEvent(new MouseEvent('pointermove', { clientX: 150, clientY: 50 }));
+  slot.dispatchEvent(new MouseEvent('pointerup', { clientX: 150, clientY: 50 }));
 }
 const missing = () => [...root().querySelectorAll('[data-missing="true"]')].map((e) => e.getAttribute('data-field') ?? e.getAttribute('data-signature-slot'));
 const stamp = () => root().querySelector('[data-control="stamp"]') as HTMLButtonElement;
@@ -84,9 +86,9 @@ describe('firstMissing', () => {
       fields: names.fields.map((f) => ({ ...f, value: f.kind === 'choice' ? 'yes' : '3' })),
     };
     expect(firstMissing(filled, template)).toBe('signature-giver');
-    const one = { ...filled, signatures: [{ party: 'giver' as const, strokes: [[1, 2]] }] };
+    const one = { ...filled, signatures: [{ party: 'giver' as const, strokes: [[100, 500, 900, 500]] }] };
     expect(firstMissing(one, template)).toBe('signature-receiver');
-    const both = { ...one, signatures: [...one.signatures, { party: 'receiver' as const, strokes: [[1, 2]] }] };
+    const both = { ...one, signatures: [...one.signatures, { party: 'receiver' as const, strokes: [[100, 500, 900, 500]] }] };
     expect(firstMissing(both, template)).toBeNull();
   });
   it('treats an empty stroke list as no signature', () => {
@@ -159,7 +161,10 @@ describe('fill screen, lock rule', () => {
     expect(missing()).toEqual(['keys']);
     type('[data-control="field-keys"]', '3.1415');
     expect(missing()).toEqual(['keys']);
+    // Changed for bug 7 of the 24 Nov bug report: the number of keys is a whole number, so 3.141 is refused.
     type('[data-control="field-keys"]', '3.141');
+    expect(missing()).toEqual(['keys']);
+    type('[data-control="field-keys"]', '3');
     expect(missing()).toEqual([]);
   });
 
@@ -385,8 +390,8 @@ describe('firstMissing, tool loan', () => {
   const sign = (record: typeof names) => ({
     ...record,
     signatures: [
-      { party: 'giver' as const, strokes: [[1, 2]] },
-      { party: 'receiver' as const, strokes: [[1, 2]] },
+      { party: 'giver' as const, strokes: [[100, 500, 900, 500]] },
+      { party: 'receiver' as const, strokes: [[100, 500, 900, 500]] },
     ],
   });
 
