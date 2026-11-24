@@ -1,0 +1,33 @@
+kiro-cli.exe : [ERROR] [KRS] HTTP 429 requestId=e4d0ab2c-d49d-427e-afad-021f4311d856 
+body={"__type":"com.amazon.kiro.runtimeservice#ThrottlingException","message":"Too many requests, please wait before 
+trying again.","reason":"USER_REQUEST_RATE_EXCEEDED"}
+At line:9 char:1
++ & $k chat --v3 --no-interactive --trust-workspace --trust-tools="kiro ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([ERROR] [KRS] H...RATE_EXCEEDED"}:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[tool] Kiro Powers
+[tool] status: InProgress
+[tool] status: Completed
+[INFO] [KRS] <-- GenerateAssistantResponseCommand done totalEvents=16
+[ERROR] [KRS] HTTP 429 requestId=82e497ba-286a-4988-ae21-b1eafc1041fa 
+body={"__type":"com.amazon.kiro.runtimeservice#ThrottlingException","message":"Too many requests, please wait before 
+trying again.","reason":"USER_REQUEST_RATE_EXCEEDED"}
+[tool] Tool Load
+[tool] status: Completed
+[INFO] [KRS] <-- GenerateAssistantResponseCommand done totalEvents=17
+[tool] @form-guide-check/formguide/check_form_guides
+[tool] status: Pending
+[tool] status: InProgress
+[tool] @form-guide-check/formguide/check_form_guides
+[tool] status: Pending
+[tool] status: InProgress
+[INFO] [KRS] <-- GenerateAssistantResponseCommand done totalEvents=43
+[tool] status: Completed
+[tool] status: Completed
+**c31dbf5**: 5 forms, status mismatch. There is one mismatch.
+- `.kiro/steering/product.md`, line 13. Expected the picker line to list "Tool loan". It doesn't. The line reads: "1. Pick a form: rental return, key handover, item sold as seen, or a blank form."
+
+[INFO] [KRS] <-- GenerateAssistantResponseCommand done totalEvents=31
+**c5daa57**: 5 forms, status match. The form list in both guides and the privacy count match the registered forms.

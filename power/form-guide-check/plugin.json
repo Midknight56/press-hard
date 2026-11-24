@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "form-guide-check",
+  "version": "0.1.0",
+  "description": "Check the Press Hard guides against the forms people can pick. Give the file and line for a missing form, an extra form, or a wrong count.",
+  "author": {
+    "name": "Press Hard"
+  },
+  "keywords": ["form list", "form guide check", "missing form", "privacy form count"],
+  "license": "MIT"
+}
