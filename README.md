@@ -2,7 +2,7 @@
 
 ![A sealed carbon copy of a handover form on a phone, with the four seal words shown at the bottom](docs/img/hero-carbon-copy.png)
 
-Live app: https://press-hard.midknight-ent-llc.workers.dev | Video: https://youtu.be/UXZM-K44QsY
+Live app: https://press-hard.midknight-ent-llc.workers.dev | Video: https://youtu.be/hnysteTVcjk
 
 Press Hard is our entry in the Resurrection category: "Bring your favorite dead technology back to life. Reimagine obsolete tech with today's innovations." Our dead technology is the carbon copy form. Two people fill one handover form on one phone, both sign, and press and hold a stamp. Each person keeps the same sealed copy, one small file. Today's innovations do the rest: a SHA-256 seal shown as four plain words, a check that marks the changed line in a changed copy, and an app that works offline with no account and no server. Kiro built it, and every Kiro tool named in the rules has a saved proof in this repository: six specs, four steering files, two agent hooks, a custom MCP server, a power, a custom agent and 26 properties checked by property based testing. The code was written in the Kiro CLI. The Kiro IDE, Kiro Web and Kiro Crew were each used for real work too.
 
@@ -18,7 +18,7 @@ Category: Resurrection. Built with Kiro CLI, IDE, Web and Crew: six specs, four 
 
 **Innovation/Idea.** It brings back the carbon paper duplicate book and keeps its best part: both people hold the same record. The new part is the seal. The copy is one HTML file with a SHA-256 seal shown as four plain words, so two people can compare copies by reading four words aloud.
 
-**Presentation.** The video (2:15) shows the whole flow on a phone. Video guide: 0:00 the problem; 0:20 fill a rental return, add photos, both people sign; 0:34 press hard, the carbon copy and its four words; 0:45 tear off, then change one line and the seal breaks; 0:52 key handover and tool loan forms; 1:16 Library and search; 1:22 check a copy, a changed copy is caught line by line; 1:32 compare two example copies from the first page; 1:36 offline; 1:40 a bigger screen; 1:48 how Kiro built it: the specs, the steering files, the hooks, two MCP servers, two Kiro powers and the tests.
+**Presentation.** The video (2:29) shows the whole flow on a phone. Video guide: 0:00 the problem; 0:20 fill a rental return, add photos, both people sign; 0:34 press hard, the carbon copy and its four words; 0:45 tear off, then change one line and the seal breaks; 0:52 key handover and tool loan forms; 1:16 Library and search; 1:22 check a copy, a changed copy is caught line by line; 1:32 compare two example copies from the first page; 1:36 offline; 1:40 a bigger screen; 1:48 how Kiro built it: the specs, the steering files, the hooks, two MCP servers, two Kiro powers and the tests; 2:11 a real spec, hook and steering file from the .kiro folder.
 
 ## How it works
 

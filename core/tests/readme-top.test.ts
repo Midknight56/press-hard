@@ -9,7 +9,7 @@ const lines = readme.split('\n');
 const top = lines.slice(0, 12);
 
 const appLink = 'https://press-hard.midknight-ent-llc.workers.dev';
-const videoLink = 'https://youtu.be/UXZM-K44QsY';
+const videoLink = 'https://youtu.be/hnysteTVcjk';
 const pictures = ['docs/img/hero-carbon-copy.png', 'docs/img/hero-changed-copy.png'];
 
 const image = /^!\[([^\]]*)\]\(([^)\s]+)\)\s*$/;
