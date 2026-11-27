@@ -224,6 +224,8 @@ async function start(): Promise<void> {
           if (record !== null) showTamper(record, showLibrary);
         });
       },
+      // The Check a copy page reads the record from this device's own store. The seal in the address is not sent anywhere.
+      onCompare: (seal) => location.assign(new URL(`../verify/#saved=${seal}`, location.href)),
       onOpen: (seal) => {
         void store.getSealed(seal).then((record) => {
           if (record !== null) showCopy(record);

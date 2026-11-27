@@ -1,5 +1,6 @@
-import { diffRecords, findChangedLines, type Difference } from 'core';
+import { diffRecords, findChangedLines, sealWords, type Difference, type HandoverRecord } from 'core';
 import { renderForm } from '../form/index.js';
+import { prepareCopy } from '../share.js';
 import { checkCopy, lineName, placeDifferences, VERDICT_TEXT, type Checked } from './check.js';
 
 function make<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
@@ -10,6 +11,7 @@ function make<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string,
 }
 
 export const EXAMPLE_LABEL = 'Example: two copies of one rental return';
+export const SAVED_MISSING_TEXT = 'This saved copy is not on this device any more. Choose the copy files yourself.';
 
 const show = (value: string | null) => (value === null ? 'nothing' : value);
 
@@ -24,6 +26,10 @@ export function createVerifyPage(options: VerifyPageOptions = {}): {
   loadFiles(files: File[]): Promise<void>;
   /** Checks the example copies. They are not chosen by the visitor: the file picker stays empty and a label says they are examples. */
   loadExample(files: File[]): Promise<void>;
+  /** Takes a saved record of this device as the first copy. The clerk then chooses only the received copy. */
+  useSaved(record: HandoverRecord): void;
+  /** Says that the saved record is not on this device any more. The normal two file route stays. */
+  showSavedMissing(): void;
   ready(): Promise<void>;
 } {
   const element = make('main', 'screen verify');
@@ -36,6 +42,7 @@ export function createVerifyPage(options: VerifyPageOptions = {}): {
   const fileLabel = make('label', 'field-label', 'Copy file');
   const picker = make('span', 'file-picker');
   const button = make('span', 'file-button');
+  const buttonText = document.createTextNode('Choose a copy file');
   const fileInput = make('input');
   fileInput.type = 'file';
   fileInput.multiple = true;
@@ -44,7 +51,7 @@ export function createVerifyPage(options: VerifyPageOptions = {}): {
   // The browser's own box is not shown. The real input lies over this button and takes the click.
   const fileNames = make('span', 'file-names', 'No file chosen');
   fileNames.setAttribute('data-role', 'file-names');
-  button.append('Choose a copy file', fileInput);
+  button.append(buttonText, fileInput);
   picker.append(button, fileNames);
   fileLabel.append(picker);
   const fileHint = make(
@@ -66,6 +73,11 @@ export function createVerifyPage(options: VerifyPageOptions = {}): {
   typedHint.id = 'verify-typed-hint';
   typedInput.setAttribute('aria-describedby', typedHint.id);
 
+  const savedCopy = make('p', 'saved-copy');
+  savedCopy.setAttribute('data-role', 'saved-copy');
+  const savedMissing = make('p', 'saved-missing', SAVED_MISSING_TEXT);
+  savedMissing.setAttribute('data-role', 'saved-missing');
+
   const exampleLabel = make('p', 'example-label', EXAMPLE_LABEL);
   exampleLabel.setAttribute('data-role', 'example-label');
 
@@ -74,11 +86,15 @@ export function createVerifyPage(options: VerifyPageOptions = {}): {
   element.append(title, instruction, fileLabel, fileHint, typedLabel, typedHint, result);
 
   let texts: string[] = [];
+  /** The copy file text of the saved record, when one was taken as the first copy. */
+  let saved: string | null = null;
   let pending: Promise<void> = Promise.resolve();
 
   /** Draws the result. Returns the template id of the first copy when it was a copy. */
   function render(): string | null {
     result.replaceChildren();
+    // With a saved copy, nothing is checked until the received copy is chosen.
+    if (saved !== null && texts.length < 2) return null;
     if (texts.length === 0) {
       if (typedInput.value.trim() !== '') {
         const need = make('p', 'verify-need', 'Choose the copy file to check these words');
@@ -194,11 +210,16 @@ export function createVerifyPage(options: VerifyPageOptions = {}): {
     else exampleLabel.remove();
     if (example) fileInput.value = '';
     fileNames.textContent = files.length === 0 ? 'No file chosen' : example ? 'No file chosen' : files.map((f) => f.name).join(', ');
-    if (files.length > 2) {
+    const first = !example && saved !== null ? [saved] : [];
+    if (files.length > (first.length > 0 ? 1 : 2)) {
       // The page compares at most two copies. With more, it checks none and says so.
-      texts = [];
+      texts = first;
       result.replaceChildren();
-      const many = make('p', 'verify-error', `Choose one or two copy files. You chose ${files.length}.`);
+      const many = make(
+        'p',
+        'verify-error',
+        first.length > 0 ? 'Choose one copy file. Your saved copy is the first.' : `Choose one or two copy files. You chose ${files.length}.`,
+      );
       many.setAttribute('data-role', 'too-many');
       result.append(many);
       pending = Promise.resolve();
@@ -206,12 +227,12 @@ export function createVerifyPage(options: VerifyPageOptions = {}): {
     }
     const run = Promise.all(files.map((f) => f.text()))
       .then((loaded) => {
-        texts = loaded;
+        texts = [...first, ...loaded];
         const templateId = render();
         if (templateId !== null && !example) options.onChecked?.(templateId);
       })
       .catch(() => {
-        texts = [];
+        texts = first;
         result.replaceChildren();
         const error = make('p', 'verify-error', 'This file could not be read');
         error.setAttribute('data-role', 'error');
@@ -219,6 +240,31 @@ export function createVerifyPage(options: VerifyPageOptions = {}): {
       });
     pending = run;
     return run;
+  }
+
+  function useSaved(record: HandoverRecord): void {
+    const copy = prepareCopy(record);
+    saved = copy.html;
+    texts = [copy.html];
+    savedMissing.remove();
+    exampleLabel.remove();
+    savedCopy.textContent = `Your saved copy: ${sealWords(record.seal ?? '')}`;
+    instruction.after(savedCopy);
+    instruction.textContent = 'Choose the received copy';
+    buttonText.data = 'Choose the received copy';
+    fileInput.multiple = false;
+    fileInput.value = '';
+    fileNames.textContent = 'No file chosen';
+    fileHint.textContent = 'Choose the copy file you received. It is compared with your saved copy line by line';
+    // The seal words box checks the first copy. Your saved copy needs no words.
+    typedInput.value = '';
+    typedLabel.hidden = true;
+    typedHint.hidden = true;
+    render();
+  }
+
+  function showSavedMissing(): void {
+    instruction.after(savedMissing);
   }
 
   const loadFiles = (files: File[]) => load(files, false);
@@ -237,5 +283,5 @@ export function createVerifyPage(options: VerifyPageOptions = {}): {
     if (dropped.length > 0) void loadFiles(dropped);
   });
 
-  return { element, loadFiles, loadExample, ready: () => pending };
+  return { element, loadFiles, loadExample, useSaved, showSavedMissing, ready: () => pending };
 }

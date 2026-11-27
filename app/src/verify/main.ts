@@ -7,7 +7,9 @@ import { buildBeacon } from '../beacon.js';
 import { createNav } from '../nav.js';
 import { registerWorker } from '../offline.js';
 import { browserHintStorage, createHints } from '../hints.js';
+import { openStore } from '../store.js';
 import { createVerifyPage } from './page.js';
+import { loadSaved, savedSealFromHash } from './saved.js';
 
 registerWorker();
 const root = document.getElementById('root');
@@ -21,6 +23,15 @@ if (root !== null) {
     if (!hints.take('verify')) line.hidden = true;
   }
   root.append(nav.element, page.element);
+
+// The Library links to verify/#saved=<seal>. The record is read from the store of this device. Nothing is sent.
+const savedSeal = savedSealFromHash(location.hash);
+if (savedSeal !== null) {
+  history.replaceState(null, '', location.pathname + location.search);
+  void openStore({ onNotice: () => undefined })
+    .then((store) => loadSaved(page, store, savedSeal))
+    .catch(() => page.showSavedMissing());
+}
 
 // The landing page links to verify/#compare. The two example copies are files of the site, kept for offline use.
 if (location.hash === '#compare') {

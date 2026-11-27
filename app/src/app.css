@@ -432,3 +432,18 @@ button,
   margin: 12px 0;
   font-weight: 700;
 }
+
+/* The saved copy of this device that is the first copy on the check page, and the line that says it is gone. */
+.saved-copy,
+.saved-missing {
+  margin: 12px 0;
+  padding: 8px 12px;
+  font-size: 1rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.saved-copy {
+  border: 2px solid currentColor;
+  border-radius: 4px;
+}

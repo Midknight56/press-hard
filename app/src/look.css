@@ -1180,6 +1180,12 @@
     font: 400 15px/1.35 var(--ph-font-ui);
   }
 
+  .saved-copy,
+  .saved-missing {
+    color: var(--ph-paper);
+    font: 600 16px/1.35 var(--ph-font-ui);
+  }
+
   .verify-need,
   .verify-note {
     font-weight: 600;

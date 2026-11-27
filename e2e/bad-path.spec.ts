@@ -81,6 +81,16 @@ test('bad path: changed copy, text file, copy with no seal', async ({ page, cont
   await expect(filePage.locator('#stamp')).toHaveText('This copy was changed after sealing');
   await filePage.close();
 
+  // Compare from the Library: the saved record is the first copy, the changed file is the second.
+  await page.click('[data-control="nav-library"]');
+  await page.click('[data-control^="compare-"]');
+  await expectScreen(page, 'verify');
+  await expect(page.locator('[data-role="saved-copy"]')).toContainText('Your saved copy');
+  await page.setInputFiles('[data-control="verify-file"]', changed);
+  await expect(page.locator('[data-role="verdict-b"]')).toHaveText('Second copy: Changed after sealing');
+  await expect(page.locator('.line.changed')).toHaveCount(1);
+  await expect(page.locator('[data-field="condition"]')).toHaveClass(/changed/);
+
   await page.goto('/verify/');
   await expectScreen(page, 'verify');
   await page.setInputFiles('[data-control="verify-file"]', changed);

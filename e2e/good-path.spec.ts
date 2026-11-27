@@ -101,6 +101,15 @@ test('good path: pick, fill, photo, sign twice, press, tear off, verify, change 
   await expect(filePage.locator('#stamp')).toHaveText('Seal matches this copy');
   await filePage.close();
 
+  // Compare from the Library: the saved record is the first copy, the torn off file is the second.
+  await page.click('[data-control="nav-library"]');
+  await page.click('[data-control^="compare-"]');
+  await expectScreen(page, 'verify');
+  await expect(page.locator('[data-role="saved-copy"]')).toContainText(words);
+  await page.setInputFiles('[data-control="verify-file"]', copy.path);
+  await expect(page.locator('[data-role="verdict-b"]')).toHaveText('Second copy: Seal matches');
+  await expect(page.locator('[data-role="same"]')).toHaveText('These two copies are the same');
+
   // Load the file in the verify page.
   await page.goto('/verify/');
   await expectScreen(page, 'verify');

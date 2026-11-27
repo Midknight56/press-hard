@@ -8,6 +8,8 @@ export interface LibraryOptions {
   onOpen(seal: string): void;
   onTearOff(seal: string): void;
   onTamper?(seal: string): void;
+  /** Opens the Check a copy page with this saved record as the first copy. */
+  onCompare?(seal: string): void;
   onBack(): void;
 }
 
@@ -20,9 +22,16 @@ function button(control: string, text: string, onClick: (self: HTMLButtonElement
   return b;
 }
 
+/** The name says which record the button is for, and keeps the visible text first. */
+function compareButton(key: string, words: string, onClick: () => void): HTMLButtonElement {
+  const b = button(`compare-${key}`, 'Compare with a copy', onClick);
+  b.setAttribute('aria-label', `Compare with a copy, ${words}`);
+  return b;
+}
+
 /**
- * The list of sealed records. The only actions are view, tear off again and delete with a
- * confirmation box. Nothing here changes a sealed record.
+ * The list of sealed records. The only actions are view, tear off again, compare with a received copy
+ * and delete with a confirmation box. Nothing here changes a sealed record.
  */
 export function createLibraryScreen(options: LibraryOptions): {
   element: HTMLElement;
@@ -174,6 +183,7 @@ export function createLibraryScreen(options: LibraryOptions): {
         names,
         button(`open-${key}`, 'View', () => options.onOpen(entry.seal)),
         button(`tear-off-${key}`, 'Tear off', () => options.onTearOff(entry.seal)),
+        ...(options.onCompare ? [compareButton(key, words, () => options.onCompare?.(entry.seal))] : []),
         ...(options.onTamper ? [button(`tamper-${key}`, 'Try to change', () => options.onTamper?.(entry.seal))] : []),
         button(`delete-${key}`, 'Delete', (self) =>
           askDelete(`Delete ${words} from this device?`, () => store.deleteSealed(entry.seal), self),

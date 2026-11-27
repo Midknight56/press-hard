@@ -63,6 +63,20 @@ export async function walkScreens(
   await expectScreen(page, 'help');
   await visit('help');
 
+  // Compare from the Library: the saved copy is the first copy, then a received copy with one line changed.
+  await page.click('[data-control="nav-library"]');
+  await page.click('[data-control^="compare-"]');
+  await expectScreen(page, 'verify');
+  await page.locator('[data-role="saved-copy"]').waitFor();
+  await visit('verify, saved copy');
+  const received = writeText(
+    testInfo.outputPath('walk-received.html'),
+    editRecordValue(first.text, 'Cargo trailer, 2 m', 'Cargo trailer, 3 m'),
+  );
+  await page.setInputFiles('[data-control="verify-file"]', received);
+  await page.locator('[data-role="diff"]').first().waitFor();
+  await visit('verify, saved copy and received copy');
+
   await page.goto('/verify/');
   await expectScreen(page, 'verify');
   await visit('verify');
