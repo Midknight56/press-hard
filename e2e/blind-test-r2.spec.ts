@@ -77,7 +77,7 @@ test.describe('verification gap: visible text changes in copy file', () => {
     await expectScreen(page, 'copy');
     const copy = await tearOffTo(page, testInfo, 'copy-tamper.html');
 
-    // Sonnet 3 test: edit only visible text "312.5 km" to "999.5 km" in the HTML file
+    // Tester E test: edit only visible text "312.5 km" to "999.5 km" in the HTML file
     const RECORD_OPEN = '<script id="record" type="application/json">';
     const recIndex = copy.text.indexOf(RECORD_OPEN);
     expect(recIndex).toBeGreaterThan(0);

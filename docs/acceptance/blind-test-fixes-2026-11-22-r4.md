@@ -1,6 +1,6 @@
 # Press Hard: round 4 checks, 2026-11-22
 
-Sources: the lead's four checked items (`blind-test/lead-check-r4`, `verify.mjs`, `verify2.mjs` and the `ph-*.png` pictures) and the Press Hard part of `blind-test/sonnet4a/REPORT.md`, `sonnet4b/REPORT.md` and `sonnet4c/REPORT.md`. Read all four files in `.kiro/steering` first. Worked in this checkout on `fix-r4`. Nothing was committed or deployed.
+Sources: the lead's four checked items (`blind-test/lead-check-r4`, `verify.mjs`, `verify2.mjs` and the `ph-*.png` pictures) and the Press Hard part of `blind-test/tester-g/REPORT.md`, `tester-h/REPORT.md` and `tester-i/REPORT.md`. Read all four files in `.kiro/steering` first. Worked in this checkout on `fix-r4`. Nothing was committed or deployed.
 
 Every screen claim was checked in a normal viewport in headless Chromium with sound muted, at 360x640, 390x844, 1440x900 and 1920x1080, scrolled to the place. The testers' full page pictures show the fixed bars in the middle of the page. That is a capture effect, so those claims were checked in the real viewport.
 

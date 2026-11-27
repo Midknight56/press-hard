@@ -17,7 +17,7 @@ const sealed = (() => {
 
 describe('round 2 blind test fixes', () => {
   it('tamper screen matches the original form required and optional marks', () => {
-    // Sonnet 2 & Sonnet 3: On the tamper screen, Item, Condition and Mileage had "optional" marks,
+    // Tester D & Tester E: On the tamper screen, Item, Condition and Mileage had "optional" marks,
     // whereas on the original form only Fuel and Damage notes were optional.
     const screen = createTamperScreen({ record: sealed, onBack: () => undefined });
     const after = (id: string) => {
@@ -36,7 +36,7 @@ describe('round 2 blind test fixes', () => {
   });
 
   it('pick screen labels the prefilled sample form as a preview', () => {
-    // Sonnet 2 & Sonnet 3: The filled-in rental return form sitting under the form picker
+    // Tester D & Tester E: The filled-in rental return form sitting under the form picker
     // looked like a form the user had already filled. It must have an explicit preview label.
     const screen = createPickScreen({ onPick: () => undefined, onSample: () => undefined });
     const preview = screen.element.querySelector('.pick-preview');
@@ -47,7 +47,7 @@ describe('round 2 blind test fixes', () => {
   });
 
   it('stamp button gives feedback on a quick tap that does not complete the hold', async () => {
-    // Sonnet 2 & Sonnet 3: A quick tap on "Hold to seal" gave no feedback at all.
+    // Tester D & Tester E: A quick tap on "Hold to seal" gave no feedback at all.
     // The user must be told to keep holding or hold down the stamp.
     const store = await openStore({ idb: null });
     const fill = createFillScreen({ template: rentalReturn, store, draftId: 'test', initialRecord: structuredClone(sampleRecord) });
@@ -67,7 +67,7 @@ describe('round 2 blind test fixes', () => {
   });
 
   it('verify page hint clarifies choosing one file to check or two to compare', () => {
-    // Haiku 2 & Sonnet 3: "Choose two copy files to compare them line by line" right under one box
+    // Tester F & Tester E: "Choose two copy files to compare them line by line" right under one box
     // leaves users confused about where the second box is or whether one file is checked.
     const verify = createVerifyPage();
     const hint = verify.element.querySelector('#verify-file-hint');

@@ -175,7 +175,7 @@ const runScriptWithDom = (fullHtml: string): { stampText: string; stampClass: st
 
 describe('verification gap: visible text changes must fail the check', () => {
   it('editing visible Mileage from 48210.5 km to 99999.9 km fails the check', () => {
-    // Tester Sonnet 3 found that changing only visible text "312.5 km" to "999.5 km" still showed "Seal matches this copy"
+    // Tester E found that changing only visible text "312.5 km" to "999.5 km" still showed "Seal matches this copy"
     const edited = editVisibleOnly(html, '48210.5 km', '99999.9 km');
     expect(edited).not.toBe(html);
 
