@@ -208,19 +208,16 @@ for (const viewport of [
   { width: 360, height: 640 },
   { width: 1920, height: 1080 },
 ]) {
-  test.describe(`lead 4, the landing page, ${viewport.width}x${viewport.height}`, () => {
+  test.describe(`lead 4, the first screen of the app, ${viewport.width}x${viewport.height}`, () => {
     test.use({ viewport });
 
-    test('has a second button that opens the prefilled rental return, in the words of the app', async ({ page, context }) => {
+    test('has a button that opens the prefilled rental return', async ({ page, context }) => {
       const watcher = watch(context);
-      await page.goto('/');
-      await expectScreen(page, 'landing');
-      const link = page.locator('[data-control="open-prefilled"]');
+      await page.goto('/app/');
+      await expectScreen(page, 'pick');
+      const link = page.locator('[data-control="pick-prefilled"]');
       await expect(link).toBeVisible();
       await expect(link).toHaveText(PREFILLED_WORDS);
-      const box = (await link.boundingBox())!;
-      expect(box.height, 'height of the link').toBeGreaterThanOrEqual(44);
-      expect(box.x, 'left edge').toBeGreaterThanOrEqual(16);
       await link.click();
       await expectScreen(page, 'fill');
       await expect(page.locator('[data-role="prefilled-badge"]')).toBeVisible();

@@ -146,12 +146,10 @@ describe('lead 4: the landing page opens the prefilled rental return', () => {
   const html = readFileSync(resolve(import.meta.dirname, '..', '..', 'site', 'index.html'), 'utf8');
   const doc = new DOMParser().parseFromString(html, 'text/html');
 
-  it('has a second link that goes to the app with the prefilled form, in the words of the app', () => {
-    const link = doc.querySelector('a[data-control="open-prefilled"]');
-    expect(link).not.toBeNull();
-    expect(link?.getAttribute('href')).toBe('app/#prefilled');
-    const appWords = createPickScreen({ onPick: () => undefined, onSample: () => undefined }).element.querySelector('[data-control="pick-prefilled"]')?.textContent;
-    expect(link?.textContent?.trim()).toBe(appWords);
+  it('no longer links to the prefilled form; the first screen of the app does', () => {
+    expect(doc.querySelector('a[data-control="open-prefilled"]')).toBeNull();
+    const first = createPickScreen({ onPick: () => undefined, onSample: () => undefined }).element;
+    expect(first.querySelector('[data-control="pick-prefilled"]')?.textContent).toBe('Try it prefilled: rental return');
   });
 
   it('keeps the link to the app', () => {

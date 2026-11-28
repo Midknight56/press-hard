@@ -49,9 +49,8 @@ test('rental sample: pickup, return, both copies, checked in both orders', async
   watcher.assertClean();
 });
 
-test('rental pickup from the landing page opens an empty form', async ({ page }) => {
-  await page.goto('/');
-  await page.click('[data-control="open-pickup"]');
+test('the #pickup address opens an empty rental form', async ({ page }) => {
+  await page.goto('/app/#pickup');
   await expectScreen(page, 'fill');
   await expect(page.locator('[data-control="field-item"]')).toHaveValue('');
   await expect(page.locator('[data-field="photo-front"]')).toBeVisible();

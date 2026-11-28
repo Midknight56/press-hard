@@ -42,11 +42,10 @@ test.describe('item 1: both ways to try, first screen', () => {
     });
   }
 
-  test('Compare two copies opens the check page with the two examples, no file chosen', async ({ page, context }) => {
+  test('the #compare address opens the check page with the two examples, no file chosen', async ({ page, context }) => {
     const watcher = watch(context);
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/');
-    await page.click('[data-control="open-compare"]');
+    await page.goto('/verify/#compare');
     await expectScreen(page, 'verify');
     await expect(page.locator('[data-role="example-label"]')).toHaveText('Example: two copies of one rental return');
     expect(await page.locator('[data-control="verify-file"]').evaluate((el) => (el as HTMLInputElement).files?.length)).toBe(0);
@@ -94,14 +93,12 @@ test.describe('item 1: both ways to try, first screen', () => {
     await context.setOffline(true);
     await page.reload();
     await expectScreen(page, 'landing');
-    await page.click('[data-control="open-prefilled"]');
+    await page.goto('/app/#prefilled');
     await expectScreen(page, 'fill');
     await expect(page.locator('[data-role="prefilled-badge"]')).toBeVisible();
     await expect(page.locator('[data-control="party-giver"]')).toHaveValue('Mara Oduya');
     await expect(page.locator('[data-control="stamp"]')).toHaveAttribute('aria-disabled', 'false');
-    await page.goto('/');
-    await expectScreen(page, 'landing');
-    await page.click('[data-control="open-compare"]');
+    await page.goto('/verify/#compare');
     await expectScreen(page, 'verify');
     await expect(page.locator('[data-role="verdict"]')).toHaveText('First copy: Seal matches');
     await expect(page.locator('[data-role="verdict-b"]')).toHaveText('Second copy: Changed after sealing');

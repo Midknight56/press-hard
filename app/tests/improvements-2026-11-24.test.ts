@@ -25,18 +25,17 @@ describe('item 1: the two example copies', () => {
     expect(list).toContain('./examples/rental-return-changed.html');
   });
 
-  it('the landing page has both actions before the loop, with the old and the new control names', () => {
+  it('the landing page keeps one button and two text links before the loop, and no link to the removed three', () => {
     const html = readFileSync(resolve(root, 'site', 'index.html'), 'utf8');
-    const loop = html.indexOf('id="loop"');
-    const prefilled = html.indexOf('data-control="open-prefilled"');
-    const compare = html.indexOf('data-control="open-compare"');
-    expect(prefilled).toBeGreaterThan(-1);
-    expect(compare).toBeGreaterThan(-1);
-    expect(prefilled).toBeLessThan(loop);
-    expect(compare).toBeLessThan(loop);
-    expect(html).toContain('href="app/#prefilled"');
-    expect(html).toContain('>Try it prefilled: rental return<');
-    expect(html).toContain('>Compare two copies<');
+    const head = html.slice(0, html.indexOf('id="loop"'));
+    expect(head).toContain('>Compare pickup and return<');
+    expect(head).toContain('>Start your own receipt<');
+    expect(head).toContain('>Try rental pickup and return<');
+    expect(head).toContain('href="app/#rental"');
+    expect(head).not.toContain('open-pickup');
+    expect(head).not.toContain('open-prefilled');
+    expect(head).not.toContain('open-compare"');
+    expect(html).not.toContain('Compare two copies');
   });
 
   it('the check page shows the example copies with a clear label and no visitor file', async () => {
