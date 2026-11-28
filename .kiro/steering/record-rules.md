@@ -30,6 +30,9 @@ These rules apply to `core/` and `mcp/`.
 - A signature has `party` and `strokes` (whole numbers 0 to 1000). It may also have `aspect`: the width of the box it was drawn in over its height, times 1000, a whole number from 100 to 20000. The seal covers it like every other key.
 - A signature without `aspect` is drawn in a square. A copy made before `aspect` existed keeps its seal and its look. A signature with `aspect` is drawn in the same shape as the box it was drawn in, on every screen, in the copy file and in print.
 
+## Rental link
+- A rental return holds the seal of its pickup in the text field with id `pickup-seal` (format 1, no new key). Only a `rental-return` form may have it. Its value is 64 lower case hex characters and is not the record's own seal. `validateRecord` checks this. A record without the field is unchanged.
+
 ## Tests come first
 - Write the failing test before the code. Run it and see it fail.
 - Every bug becomes a fixture record under `core/tests/fixtures/` and a test.

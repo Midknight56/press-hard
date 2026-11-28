@@ -1,4 +1,5 @@
 import { sealWords } from 'core';
+import { PICKUP_TITLE } from '../rental.js';
 import { entryMatches, type Draft, type SealedEntry, type Store } from '../store.js';
 
 export interface LibraryOptions {
@@ -10,6 +11,8 @@ export interface LibraryOptions {
   onTamper?(seal: string): void;
   /** Opens the Check a copy page with this saved record as the first copy. */
   onCompare?(seal: string): void;
+  /** Starts the dated return of a saved rental pickup. */
+  onStartReturn?(seal: string): void;
   onBack(): void;
 }
 
@@ -26,6 +29,13 @@ function button(control: string, text: string, onClick: (self: HTMLButtonElement
 function compareButton(key: string, words: string, onClick: () => void): HTMLButtonElement {
   const b = button(`compare-${key}`, 'Compare with a copy', onClick);
   b.setAttribute('aria-label', `Compare with a copy, ${words}`);
+  return b;
+}
+
+/** Starts the return of a saved pickup. The name says which pickup. */
+function returnButton(key: string, words: string, onClick: () => void): HTMLButtonElement {
+  const b = button(`start-return-${key}`, 'Start return', onClick);
+  b.setAttribute('aria-label', `Start return, ${words}`);
   return b;
 }
 
@@ -182,6 +192,9 @@ export function createLibraryScreen(options: LibraryOptions): {
         item,
         names,
         button(`open-${key}`, 'View', () => options.onOpen(entry.seal)),
+        ...(options.onStartReturn && entry.title === PICKUP_TITLE
+          ? [returnButton(key, words, () => options.onStartReturn?.(entry.seal))]
+          : []),
         button(`tear-off-${key}`, 'Tear off', () => options.onTearOff(entry.seal)),
         ...(options.onCompare ? [compareButton(key, words, () => options.onCompare?.(entry.seal))] : []),
         ...(options.onTamper ? [button(`tamper-${key}`, 'Try to change', () => options.onTamper?.(entry.seal))] : []),

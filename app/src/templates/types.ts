@@ -7,6 +7,8 @@ export interface TemplateField {
   /** For a number line: only a whole number from min to max is allowed. */
   whole?: { min: number; max: number };
   required: boolean;
+  /** The line is shown as text and cannot be edited. Its value comes with the record the form starts from. */
+  locked?: boolean;
 }
 
 /** The giver and receiver name lines are added by every form and fill `parties`, not `fields`. */

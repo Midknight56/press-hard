@@ -351,6 +351,8 @@ button,
   margin: 16px 0;
   padding: 12px;
   background: var(--paper);
+  color: var(--ink);
+  overflow-wrap: anywhere;
   border: 1px solid var(--rule);
 }
 
@@ -446,4 +448,138 @@ button,
 .saved-copy {
   border: 2px solid currentColor;
   border-radius: 4px;
+}
+
+/* Rental pickup and return: the start buttons of the first screen, and the pair panel of the Check a copy page. */
+.rental-start {
+  align-self: stretch;
+  margin: 16px 0 0;
+}
+
+.rental-start h2 {
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+}
+
+.line[data-field='pickup-seal'] .value {
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.pair {
+  margin: 16px 0;
+  padding: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+}
+
+.pair h2,
+.pair h3 {
+  margin: 12px 0 8px;
+  font-size: 1.1rem;
+}
+
+.pair-status {
+  margin: 8px 0;
+  padding: 8px 12px;
+  font-weight: 700;
+  border: 3px solid currentColor;
+}
+
+.pair-ok {
+  color: #14602e;
+}
+
+.pair-bad {
+  color: #9b1c1c;
+}
+
+.pair-reasons {
+  margin: 8px 0;
+  padding-left: 20px;
+  font-weight: 600;
+}
+
+.pair-sides,
+.pair-photo-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.pair-side dl {
+  margin: 0;
+}
+
+.pair-side dt {
+  font-weight: 700;
+}
+
+.pair-side dd {
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+
+.pair-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.pair-table caption {
+  text-align: left;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.pair-table th,
+.pair-table td {
+  padding: 6px;
+  text-align: left;
+  vertical-align: top;
+  border: 1px solid var(--rule);
+  overflow-wrap: anywhere;
+}
+
+.pair-table tr.changed th {
+  color: var(--ph-stamp-deep, #7e260a);
+}
+
+.pair-table th:first-child {
+  width: 30%;
+}
+
+.pair-table td,
+.pair-table thead th {
+  color: var(--ink);
+}
+
+@media (max-width: 480px) {
+  .pair {
+    padding: 12px 8px;
+  }
+
+  .pair-sides {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pair-table th,
+  .pair-table td {
+    padding: 6px 4px;
+    font-size: 0.9rem;
+  }
+}
+
+.pair-photo {
+  margin: 0;
+}
+
+.pair-photo img {
+  width: 100%;
+  height: auto;
+}
+
+.pair-photo figcaption {
+  font-size: 0.9rem;
 }

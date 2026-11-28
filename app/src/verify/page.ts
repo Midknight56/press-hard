@@ -1,7 +1,9 @@
-import { diffRecords, findChangedLines, sealWords, type Difference, type HandoverRecord } from 'core';
+import { diffRecords, findChangedLines, pickupReference, sealWords, type Difference, type HandoverRecord } from 'core';
 import { renderForm } from '../form/index.js';
+import { analysePair } from '../rental.js';
 import { prepareCopy } from '../share.js';
 import { checkCopy, lineName, placeDifferences, VERDICT_TEXT, type Checked } from './check.js';
+import { renderPair } from './pair-view.js';
 
 function make<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
@@ -127,7 +129,19 @@ export function createVerifyPage(options: VerifyPageOptions = {}): {
       other.setAttribute('data-role', 'verdict-b');
       other.setAttribute('data-verdict', second.verdict);
       result.append(other);
+      // A rental pickup and its return are read as one pair, in whatever order the files came.
+      const pair = analysePair({ record: first.record, verdict: first.verdict }, { record: second.record, verdict: second.verdict });
+      if (pair !== null) {
+        result.append(renderPair(pair));
+        if (pair.verified) return first.record.form.templateId;
+      }
       differences = diffRecords(first.record, second.record);
+    }
+    const reference = second === undefined ? pickupReference(first.record) : null;
+    if (reference !== null) {
+      const link = make('p', 'verify-note', `This return refers to the pickup with seal words ${sealWords(reference)}. Choose that pickup copy too to compare them.`);
+      link.setAttribute('data-role', 'pickup-link');
+      result.append(link);
     }
 
     const placed = placeDifferences(differences);

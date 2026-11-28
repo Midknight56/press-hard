@@ -479,6 +479,21 @@
     color: var(--ph-carbon-ink);
   }
 
+  /* The locked pickup seal of a rental return: a long reference, not handwriting. The label keeps its own row and the
+     value wraps below it in a plain font, at every width. Nothing is shortened. */
+  .form .line[data-field='pickup-seal'] {
+    padding: 7px 8px 8px;
+  }
+
+  .form .line[data-field='pickup-seal'] .value {
+    margin-top: 6px;
+    font: 500 14px/1.35 ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace;
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+    white-space: normal;
+  }
+
   /* The edit controls fill their cell. The label sits inside the top of the control, and the control is 6 px from the
      cell edge, so two controls are never closer than 12 px. */
   .form-edit .line:not(.line-photo) {
@@ -492,6 +507,11 @@
     left: 14px;
     z-index: 1;
     pointer-events: none;
+  }
+
+  .form-edit .line[data-field='pickup-seal'] .label {
+    position: static;
+    pointer-events: auto;
   }
 
   .form-edit .line input[type='text'],

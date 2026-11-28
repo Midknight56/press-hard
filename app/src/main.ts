@@ -1,4 +1,4 @@
-import { verifyRecord, type HandoverRecord } from 'core';
+import { pickupReference, verifyRecord, type HandoverRecord } from 'core';
 import './fonts.css';
 import './form/theme.css';
 import './app.css';
@@ -18,10 +18,12 @@ import { createLibraryScreen } from './screens/library.js';
 import { attachPress } from './screens/press.js';
 import { createPickScreen } from './screens/pick.js';
 import { createTamperScreen } from './screens/tamper.js';
-import { copyFileName, prepareCopy, tearOff } from './share.js';
+import { isPickup, linkedReturnTemplate, linkedTemplateFor, startReturn } from './rental.js';
+import { browserDownload, copyFileName, prepareCopy, tearOff } from './share.js';
 import { runTearOff } from './tear-status.js';
 import { openStore, type Store } from './store.js';
 import { getTemplate, templates, type Template } from './templates/index.js';
+import { drawSamplePhotos, sampleReturn, samplePickup } from './templates/rental-sample.js';
 import { sampleRecord } from './templates/sample.js';
 import { VERDICT_TEXT } from './verify/check.js';
 
@@ -30,6 +32,9 @@ const CURRENT_PAGE: Record<string, string> = { pick: 'nav-home', fill: 'nav-home
 
 /** The part of the address after the hash that opens the prefilled rental return. The landing page links to it. */
 const PREFILLED_HASH = '#prefilled';
+/** The landing page links to app/#rental (the prefilled pickup of the rental sample) and app/#pickup (an empty pickup). */
+const RENTAL_HASH = '#rental';
+const PICKUP_HASH = '#pickup';
 
 async function start(): Promise<void> {
   const root = document.getElementById('root');
@@ -99,21 +104,64 @@ async function start(): Promise<void> {
     window.scrollTo(0, 0);
   }
 
+  /** Opens a form. A form with an unsealed draft opens with the draft filled back in. A return that refers to a pickup is not one of them. */
+  function pickForm(id: string): void {
+    const template = getTemplate(id);
+    if (template === undefined) return;
+    void store.listDrafts().then((drafts) => {
+      const draft = drafts
+        .filter((d) => d.templateId === id && pickupReference(d.record) === null)
+        .sort((a, b) => b.updatedAt - a.updatedAt)[0];
+      if (draft === undefined) showFill(template);
+      else showFill(template, draft.record, false, draft.id);
+    });
+  }
+
   function showPick(): void {
     const screen = createPickScreen({
-      onPick: (id) => {
-        const template = getTemplate(id);
-        if (template === undefined) return;
-        // A form with an unsealed draft opens with the draft filled back in.
-        void store.listDrafts().then((drafts) => {
-          const draft = drafts.filter((d) => d.templateId === id).sort((a, b) => b.updatedAt - a.updatedAt)[0];
-          if (draft === undefined) showFill(template);
-          else showFill(template, draft.record, false, draft.id);
-        });
-      },
+      onPick: pickForm,
       onSample: () => showSample(),
+      onRentalSample: () => void showRentalSample(),
     });
     mount(screen.element, undefined, showPick);
+  }
+
+  /** Seals of the sample pickups of this visit. Their return starts prefilled, with sample signatures that the screen names. */
+  const sampleSeals = new Set<string>();
+
+  /** The prefilled rental pickup: the first of the two events of the rental sample. */
+  async function showRentalSample(): Promise<void> {
+    try {
+      const photos = await drawSamplePhotos();
+      showFill(getTemplate('rental-pickup') as Template, samplePickup(photos), true, undefined, false, {
+        badge: 'Prefilled sample. Sample signatures',
+        again: () => void showRentalSample(),
+        onSealed: (record) => {
+          if (record.seal !== undefined) sampleSeals.add(record.seal);
+        },
+      });
+    } catch {
+      nav.notice('The sample pictures could not be drawn. Start a rental pickup instead.');
+      showPick();
+    }
+  }
+
+  /** The return of a sealed pickup: a new dated event with its own answers, photos and signatures. */
+  async function showReturn(pickup: HandoverRecord): Promise<void> {
+    const isSampleReturn = pickup.seal !== undefined && sampleSeals.has(pickup.seal);
+    let initial = startReturn(pickup);
+    if (isSampleReturn) {
+      try {
+        initial = sampleReturn(pickup, await drawSamplePhotos());
+      } catch {
+        initial = startReturn(pickup);
+      }
+    }
+    const prefilled = initial.photos.length > 0;
+    showFill(linkedReturnTemplate, initial, prefilled, undefined, false, {
+      badge: 'Prefilled sample. Sample signatures',
+      again: () => void showReturn(pickup),
+    });
   }
 
   /** The prefilled rental return, the same form as the button on the first screen. */
@@ -130,7 +178,14 @@ async function start(): Promise<void> {
     });
   }
 
-  function showFill(template: Template, initialRecord?: HandoverRecord, isSample = false, resumeId?: string, quiet = false): void {
+  function showFill(
+    template: Template,
+    initialRecord?: HandoverRecord,
+    isSample = false,
+    resumeId?: string,
+    quiet = false,
+    extra: { badge?: string; again?: () => void; onSealed?: (record: HandoverRecord) => void } = {},
+  ): void {
     beacon.send('form_start', template.id);
     const draftId = resumeId ?? `draft-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
     const fill = createFillScreen({
@@ -153,6 +208,7 @@ async function start(): Promise<void> {
       onSealing: () => fill.discardDraft(),
       onSealed: (record) => {
         beacon.send('sealed', record.form.templateId);
+        extra.onSealed?.(record);
         showCopy(record);
       },
       onProblem: say,
@@ -161,7 +217,7 @@ async function start(): Promise<void> {
       const badge = document.createElement('p');
       badge.className = 'prefilled-badge';
       badge.setAttribute('data-role', 'prefilled-badge');
-      badge.textContent = 'Prefilled';
+      badge.textContent = extra.badge ?? 'Prefilled';
       fill.element.prepend(badge);
     }
     mount(
@@ -170,12 +226,38 @@ async function start(): Promise<void> {
         press.destroy();
         fill.destroy();
       },
-      isSample ? showSample : () => reopenFill(template, draftId),
+      extra.again ?? (isSample ? showSample : () => reopenFill(template, draftId)),
       quiet,
     );
   }
 
+  /** A return shows the button for both copies when its pickup is on this device too. */
   function showCopy(record: HandoverRecord): void {
+    const reference = pickupReference(record);
+    if (reference === null) {
+      drawCopy(record, null);
+      return;
+    }
+    void store
+      .getSealed(reference)
+      .catch((): null => null)
+      .then((pickup) => drawCopy(record, pickup));
+  }
+
+  /** Saves the pickup copy and the return copy, each its own file. */
+  function doTearOffPair(pickup: HandoverRecord, ret: HandoverRecord, status: HTMLElement): void {
+    status.replaceChildren();
+    try {
+      const copies = [prepareCopy(pickup), prepareCopy(ret)];
+      for (const copy of copies) browserDownload(copy.file);
+      status.textContent = `Saved ${copies[0]?.file.name} and ${copies[1]?.file.name}. Each person keeps both.${store.persistent ? '' : ' Keep these files. They are not kept on this phone.'}`;
+      beacon.send('tear_off', ret.form.templateId);
+    } catch {
+      status.textContent = 'The copies could not be saved.';
+    }
+  }
+
+  function drawCopy(record: HandoverRecord, pickup: HandoverRecord | null): void {
     const screen = createCopyScreen({
       record,
       reducedMotion: prefersReducedMotion(),
@@ -184,6 +266,8 @@ async function start(): Promise<void> {
       onPrint: () => window.print(),
       onLibrary: () => showLibrary(),
       onNew: () => showPick(),
+      ...(isPickup(record) ? { onStartReturn: () => void showReturn(record) } : {}),
+      ...(pickup !== null ? { onTearOffPair: () => doTearOffPair(pickup, record, screen.status) } : {}),
     });
     const info = document.createElement('div');
     info.className = 'copy-info';
@@ -216,7 +300,7 @@ async function start(): Promise<void> {
       store,
       onBack: () => showPick(),
       onContinue: (draft) => {
-        const template = getTemplate(draft.templateId);
+        const template = linkedTemplateFor(draft.record) ?? getTemplate(draft.templateId);
         if (template !== undefined) showFill(template, draft.record, false, draft.id);
       },
       onTamper: (seal) => {
@@ -226,6 +310,11 @@ async function start(): Promise<void> {
       },
       // The Check a copy page reads the record from this device's own store. The seal in the address is not sent anywhere.
       onCompare: (seal) => location.assign(new URL(`../verify/#saved=${seal}`, location.href)),
+      onStartReturn: (seal) => {
+        void store.getSealed(seal).then((record) => {
+          if (record !== null) void showReturn(record);
+        });
+      },
       onOpen: (seal) => {
         void store.getSealed(seal).then((record) => {
           if (record !== null) showCopy(record);
@@ -276,6 +365,12 @@ async function start(): Promise<void> {
   if (location.hash === PREFILLED_HASH) {
     history.replaceState(null, '', location.pathname + location.search);
     showSample();
+  } else if (location.hash === RENTAL_HASH) {
+    history.replaceState(null, '', location.pathname + location.search);
+    void showRentalSample();
+  } else if (location.hash === PICKUP_HASH) {
+    history.replaceState(null, '', location.pathname + location.search);
+    pickForm('rental-pickup');
   } else {
     showPick();
   }

@@ -25,6 +25,9 @@ const PHOTO_BACK = {
 
 // photos:end
 
+/** The two trailer pictures, for the rental pickup and return sample, which draws its labels and the new dent on them. */
+export const SAMPLE_TRAILER = { front: PHOTO_FRONT, back: PHOTO_BACK };
+
 /** A filled rental return with made up names. Copy it before changing it. */
 export const sampleRecord: HandoverRecord = {
   format: 1,

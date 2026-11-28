@@ -6,6 +6,8 @@ import { sampleRecord } from '../templates/sample.js';
 export interface PickOptions {
   onPick(templateId: string): void;
   onSample(): void;
+  /** The prefilled rental pickup, then its return. */
+  onRentalSample?(): void;
 }
 
 function button(control: string, text: string, onClick: () => void): HTMLButtonElement {
@@ -56,6 +58,22 @@ export function createPickScreen(options: PickOptions): { element: HTMLElement }
   sample.className = 'prefilled';
   sample.setAttribute('data-first-view', 'whole');
 
-  element.append(preview, title, instruction, list, sample);
+  // Two events of one rental, each sealed and signed on its own. Below the five forms and the sample.
+  const rental = document.createElement('section');
+  rental.className = 'rental-start';
+  rental.setAttribute('data-role', 'rental-start');
+  rental.setAttribute('aria-labelledby', 'rental-start-title');
+  const rentalTitle = document.createElement('h2');
+  rentalTitle.id = 'rental-start-title';
+  rentalTitle.textContent = 'Rental pickup and return';
+  const rentalList = document.createElement('div');
+  rentalList.className = 'pick-list';
+  rentalList.append(
+    button('rental-start', 'Start a rental pickup', () => options.onPick('rental-pickup')),
+    button('rental-sample', 'Try pickup and return', () => options.onRentalSample?.()),
+  );
+  rental.append(rentalTitle, rentalList);
+
+  element.append(preview, title, instruction, list, sample, rental);
   return { element };
 }

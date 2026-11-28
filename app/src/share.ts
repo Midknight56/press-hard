@@ -1,5 +1,6 @@
 import { buildCopyFile, sealWords, type HandoverRecord } from 'core';
 import { appConfig } from '../app.config.js';
+import { copyKind } from './rental.js';
 
 export interface ShareEnv {
   navigator?: {
@@ -11,11 +12,12 @@ export interface ShareEnv {
 
 export type TearOffResult = 'shared' | 'downloaded' | 'cancelled';
 
-/** `copy-<first seal word>-<second seal word>.html` */
+/** `copy-<first seal word>-<second seal word>.html`. A rental pickup starts with `pickup-` and a linked return with `return-`. */
 export function copyFileName(record: HandoverRecord): string {
   if (record.seal === undefined) throw new TypeError('copyFileName: the record has no seal');
   const [first, second] = sealWords(record.seal).split('-');
-  return `copy-${first}-${second}.html`;
+  const kind = copyKind(record);
+  return `${kind}-${first}-${second}.html`;
 }
 
 /** 999 B, 12 KB, 1.5 MB. */

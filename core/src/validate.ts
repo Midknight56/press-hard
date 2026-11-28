@@ -1,3 +1,4 @@
+import { pickupReferenceProblems } from './rental.js';
 import { sha256Hex } from './sha256.js';
 
 export const MAX_FIELDS = 40;
@@ -246,6 +247,8 @@ export function validateRecord(value: unknown): string[] {
       checkSignature(problems, `signatures[${i}]`, signature, seen),
     );
   }
+
+  problems.push(...pickupReferenceProblems(value));
 
   if (value.seal !== undefined && (typeof value.seal !== 'string' || !HEX64.test(value.seal))) {
     problems.push('seal: must be 64 lower case hex characters');

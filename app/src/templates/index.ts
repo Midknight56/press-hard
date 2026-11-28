@@ -1,6 +1,7 @@
 import type { HandoverRecord } from 'core';
 import { blank } from './blank.js';
 import { keyHandover } from './key-handover.js';
+import { rentalPickup } from './rental-pickup.js';
 import { rentalReturn } from './rental-return.js';
 import { soldAsSeen } from './sold-as-seen.js';
 import { toolLoan } from './tool-loan.js';
@@ -10,8 +11,9 @@ export type { Template, TemplateField } from './types.js';
 
 export const templates: Template[] = [rentalReturn, keyHandover, soldAsSeen, toolLoan, blank];
 
+/** The five forms of the first screen, and the rental pickup, which starts from its own buttons. */
 export function getTemplate(id: string): Template | undefined {
-  return templates.find((t) => t.id === id);
+  return [...templates, rentalPickup].find((t) => t.id === id);
 }
 
 /**

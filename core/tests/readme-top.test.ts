@@ -9,7 +9,9 @@ const lines = readme.split('\n');
 const top = lines.slice(0, 12);
 
 const appLink = 'https://press-hard.midknight-ent-llc.workers.dev';
-const videoLink = 'https://youtu.be/hnysteTVcjk';
+// The one canonical text file for the demo video link. A replacement upload changes this file and the README only.
+const videoFile = readFileSync(resolve(root, 'docs', 'demo-video.txt'), 'utf8');
+const videoLink = videoFile.replace(/\r?\n$/, '');
 const pictures = ['docs/img/hero-carbon-copy.png', 'docs/img/hero-changed-copy.png'];
 
 const image = /^!\[([^\]]*)\]\(([^)\s]+)\)\s*$/;
@@ -33,8 +35,16 @@ describe('README top', () => {
     expect(first?.index).toBeLessThan(linkIndex);
   });
 
-  it('puts the video link in the first 12 lines', () => {
-    expect(top.some((line) => line.includes(videoLink))).toBe(true);
+  it('keeps one canonical YouTube link in docs/demo-video.txt', () => {
+    expect(videoLink).toMatch(/^https:\/\/youtu\.be\/[A-Za-z0-9_-]{11}$/);
+    // One line, ended by LF or by CRLF (a Windows checkout with autocrlf), nothing else.
+    expect(videoFile).toMatch(/^[^\r\n]+\r?\n$/);
+  });
+
+  it('puts the exact canonical video link in the first 12 lines', () => {
+    const links = top.join('\n').match(/https:\/\/youtu\.be\/[^\s)|]+/g) ?? [];
+    expect(links).toEqual([videoLink]);
+    expect(top.join('\n')).not.toContain('hnysteTVcjk');
   });
 
   it('gives the first picture a real alt text', () => {

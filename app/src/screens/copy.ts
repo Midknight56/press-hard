@@ -10,6 +10,10 @@ export interface CopyOptions {
   onPrint?: () => void;
   onNew?: () => void;
   onLibrary?: () => void;
+  /** On a rental pickup: starts the dated return of this pickup. */
+  onStartReturn?: () => void;
+  /** On a rental return whose pickup is on this device: saves both dated copies. */
+  onTearOffPair?: () => void;
 }
 
 function action(control: string, text: string, onClick: () => void): HTMLButtonElement {
@@ -146,6 +150,8 @@ export function createCopyScreen(options: CopyOptions): { element: HTMLElement; 
   status.setAttribute('role', 'status');
   status.setAttribute('aria-live', 'polite');
   if (options.onTearOff) bar.append(status);
+  if (options.onStartReturn) actions.append(action('start-return', 'Start the return', options.onStartReturn));
+  if (options.onTearOffPair) actions.append(action('tear-off-pair', 'Tear off pickup and return', options.onTearOffPair));
   if (options.onTamper) actions.append(action('tamper', 'Try to change this copy', options.onTamper));
   if (options.onLibrary) actions.append(action('library', 'Library', options.onLibrary));
   if (options.onNew) actions.append(action('new-form', 'New form', options.onNew));

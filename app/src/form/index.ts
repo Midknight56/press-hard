@@ -25,6 +25,8 @@ interface Line {
   unit?: string;
   /** False for a line of a template that may stay empty. Undefined when no template is given. */
   required?: boolean;
+  /** Shown as text while filling: the value comes with the record the form started from. */
+  locked?: boolean;
 }
 
 const MAX_TEXT = 500;
@@ -199,7 +201,7 @@ export function renderForm(record: HandoverRecord, options: RenderOptions): HTML
 
   const lines: Line[] =
     template !== undefined
-      ? template.fields.map((f) => ({ id: f.id, label: f.label, kind: f.kind, options: f.options, unit: f.unit, required: f.required }))
+      ? template.fields.map((f) => ({ id: f.id, label: f.label, kind: f.kind, options: f.options, unit: f.unit, required: f.required, locked: f.locked }))
       : record.fields.map((f) => ({ id: f.id, label: f.label, kind: f.kind, options: f.options, unit: f.unit }));
 
   for (const line of lines) {
@@ -219,7 +221,7 @@ export function renderForm(record: HandoverRecord, options: RenderOptions): HTML
         add.addEventListener('click', () => emit({ kind: 'photo-request', id: line.id }));
         row.append(add);
       }
-    } else if (mode === 'edit') {
+    } else if (mode === 'edit' && line.locked !== true) {
       row.append(editControl(line, field, emit));
       const control = row.querySelector<HTMLElement>('input, select');
       if (control !== null) nameByLabel(row, control);
