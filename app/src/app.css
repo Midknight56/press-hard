@@ -583,3 +583,38 @@ button,
 .pair-photo figcaption {
   font-size: 0.9rem;
 }
+
+/* The problem and the one main action above the rental sample. */
+.first-screen {
+  margin: 0 0 16px;
+  padding: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--carbon-ink);
+}
+
+.first-screen .first-problem {
+  margin: 0 0 4px;
+  font-size: 1.4rem;
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+.first-screen .first-context {
+  margin: 0 0 12px;
+}
+
+.first-screen .nav-link.primary {
+  display: flex;
+  justify-content: center;
+  text-align: center;
+  min-height: 52px;
+  font-weight: 700;
+  color: var(--paper);
+  background: var(--carbon-ink);
+}
+
+.library > button[data-control='back'],
+.library > button[data-control='compare-pair'] {
+  margin: 0 12px 12px 0;
+}

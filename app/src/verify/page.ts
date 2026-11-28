@@ -1,4 +1,4 @@
-import { diffRecords, findChangedLines, pickupReference, sealWords, type Difference, type HandoverRecord } from 'core';
+import { diffRecords, findChangedLines, PICKUP_DATE_FIELD, pickupReference, readableDate, sealWords, type Difference, type HandoverRecord } from 'core';
 import { renderForm } from '../form/index.js';
 import { analysePair } from '../rental.js';
 import { prepareCopy } from '../share.js';
@@ -142,7 +142,8 @@ export function createVerifyPage(options: VerifyPageOptions = {}): {
     }
     const reference = second === undefined ? pickupReference(first.record) : null;
     if (reference !== null) {
-      const link = make('p', 'verify-note', `This return refers to the pickup with seal words ${sealWords(reference)}. Choose that pickup copy too to compare them.`);
+      const when = readableDate(first.record.fields.find((f) => f.id === PICKUP_DATE_FIELD)?.value);
+      const link = make('p', 'verify-note', `This return refers to the pickup with seal words ${sealWords(reference)}${when === '' ? '' : `, sealed ${when}`}. Choose that pickup copy too to compare them.`);
       link.setAttribute('data-role', 'pickup-link');
       result.append(link);
     }

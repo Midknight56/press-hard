@@ -8,6 +8,9 @@ export const RENTAL_RETURN_TEMPLATE = 'rental-return';
 /** The id of the text field that holds the seal of the pickup. Reserved: only a rental return may have it. */
 export const PICKUP_SEAL_FIELD = 'pickup-seal';
 
+/** The id of the text field that holds the sealed-at text of the pickup. Only a new linked return has it. An old one does not. */
+export const PICKUP_DATE_FIELD = 'pickup-date';
+
 const HEX64 = /^[0-9a-f]{64}$/;
 
 /**

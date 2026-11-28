@@ -1,4 +1,4 @@
-import { PICKUP_SEAL_FIELD, sealWords, type HandoverRecord } from 'core';
+import { PICKUP_DATE_FIELD, PICKUP_SEAL_FIELD, readableDate, sealWords, type HandoverRecord } from 'core';
 import type { PairSide, PairView } from '../rental.js';
 import { VERDICT_TEXT } from './check.js';
 
@@ -34,7 +34,8 @@ function sideCard(role: 'pickup' | 'return', event: number, side: PairSide): HTM
     dd.setAttribute('data-role', attr);
     list.append(dt, dd);
   };
-  row('Sealed', side.record.sealedAt ?? 'not sealed', `${role}-sealed`);
+  row('Sealed', readableDate(side.record.sealedAt) || (side.record.sealedAt ?? 'not sealed'), `${role}-sealed`);
+  list.lastElementChild?.setAttribute('title', side.record.sealedAt ?? '');
   row('Seal words', side.record.seal === undefined ? 'none' : sealWords(side.record.seal), `${role}-words`);
   row('Integrity', VERDICT_TEXT[side.verdict], `${role}-integrity`);
   card.append(list);
@@ -93,7 +94,7 @@ export function renderPair(view: PairView): HTMLElement {
 
   const ids: string[] = [];
   for (const side of [pickup, ret]) {
-    for (const f of side.record.fields) if (f.kind !== 'photo' && f.id !== PICKUP_SEAL_FIELD && !ids.includes(f.id)) ids.push(f.id);
+    for (const f of side.record.fields) if (f.kind !== 'photo' && f.id !== PICKUP_SEAL_FIELD && f.id !== PICKUP_DATE_FIELD && !ids.includes(f.id)) ids.push(f.id);
   }
   const table = make('table', 'pair-table');
   table.setAttribute('data-role', 'pair-notes');

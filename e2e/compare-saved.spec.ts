@@ -22,7 +22,7 @@ test.describe('compare a saved handover with a received copy', () => {
 
     await page.click('[data-control="nav-library"]');
     await expectScreen(page, 'library');
-    const compare = page.locator('[data-control^="compare-"]');
+    const compare = page.locator('[data-role="record"] [data-control^="compare-"]');
     await expect(compare).toHaveCount(1);
     await expect(compare).toHaveText('Compare with a copy');
     await expect(page.getByRole('button', { name: `Compare with a copy, ${words}` })).toBeVisible();
@@ -62,7 +62,7 @@ test.describe('compare a saved handover with a received copy', () => {
     // An unchanged received copy: the seal matches and nothing is marked.
     await page.click('[data-control="nav-app"]');
     await page.click('[data-control="nav-library"]');
-    await page.click('[data-control^="compare-"]');
+    await page.click('[data-role="record"] [data-control^="compare-"]');
     await expectScreen(page, 'verify');
     await page.setInputFiles('[data-control="verify-file"]', copy.path);
     await expect(page.locator('[data-role="verdict"]')).toHaveText('First copy: Seal matches');
@@ -77,7 +77,7 @@ test.describe('compare a saved handover with a received copy', () => {
     const watcher = watch(context);
     const { copy } = await sealPrefilled(page, testInfo);
     await page.click('[data-control="nav-library"]');
-    await expect(page.locator('[data-control^="compare-"]')).toHaveCount(1);
+    await expect(page.locator('[data-role="record"] [data-control^="compare-"]')).toHaveCount(1);
 
     // Another tab of the same device deletes the record. This tab still shows the old row.
     const other = await context.newPage();
@@ -88,7 +88,7 @@ test.describe('compare a saved handover with a received copy', () => {
     await expect(other.locator('[data-role="empty"]')).toBeVisible();
     await other.close();
 
-    await page.click('[data-control^="compare-"]');
+    await page.click('[data-role="record"] [data-control^="compare-"]');
     await expectScreen(page, 'verify');
     await expect(page.locator('[data-role="saved-missing"]')).toHaveText(
       'This saved copy is not on this device any more. Choose the copy files yourself.',

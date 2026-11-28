@@ -7,6 +7,7 @@ import * as core from '../src/index.js';
 describe('index exports', () => {
   it('exports exactly the functions of the design', () => {
     expect(Object.keys(core).sort()).toEqual([
+      'PICKUP_DATE_FIELD',
       'PICKUP_SEAL_FIELD',
       'RENTAL_PICKUP_TEMPLATE',
       'RENTAL_RETURN_TEMPLATE',
@@ -16,6 +17,7 @@ describe('index exports', () => {
       'findChangedLines',
       'parseCopyFile',
       'pickupReference',
+      'readableDate',
       'sealRecord',
       'sealWords',
       'sha256Hex',

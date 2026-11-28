@@ -193,6 +193,8 @@ for (const view of seals) {
       await holdStamp(page, 1300);
       await expectScreen(page, 'copy');
       const pickup = await tearOffTo(page, testInfo, 'pickup.html');
+      const pickupWords = (await page.locator('[data-role="seal-words"]').first().innerText()).trim();
+      expect(pickupWords).toMatch(/^[a-z]+(?:-[a-z]+){3}$/);
       const seal = /"seal":"([0-9a-f]{64})"/.exec(pickup.text)?.[1];
       expect(seal, 'the pickup copy has a 64 character seal').toBeDefined();
       await page.click('[data-control="start-return"]');
@@ -257,10 +259,10 @@ for (const view of seals) {
         return m;
       };
 
-      const real = await check(null, seal as string);
-      if (view.width === 360) expect(real.value.lines, 'the 64 character seal wraps on a phone').toBeGreaterThan(1);
+      await check(null, pickupWords);
       const long = 'a1b2c3d4'.repeat(25);
-      await check(long, long);
+      const stress = await check(long, long);
+      if (view.width === 360) expect(stress.value.lines, 'a long reference wraps on a phone').toBeGreaterThan(1);
 
     });
 
@@ -270,7 +272,11 @@ for (const view of seals) {
       await page.click('[data-control="open-rental"]');
       await holdStamp(page, 1300);
       await expectScreen(page, 'copy');
-      await tearOffTo(page, testInfo, 'pickup.html');
+      const pickupWords = (await page.locator('[data-role="seal-words"]').first().innerText()).trim();
+      expect(pickupWords).toMatch(/^[a-z]+(?:-[a-z]+){3}$/);
+      const pickup = await tearOffTo(page, testInfo, 'pickup.html');
+      const pickupSeal = /"seal":"([0-9a-f]{64})"/.exec(pickup.text)?.[1];
+      expect(pickupSeal).toBeDefined();
       await page.click('[data-control="start-return"]');
       await holdStamp(page, 1300);
       await expectScreen(page, 'copy');
@@ -289,7 +295,12 @@ for (const view of seals) {
       expect(m.firstTextTop).toBeGreaterThanOrEqual(m.labelBottom - 0.01);
       expect(m.right).toBeLessThanOrEqual(m.lineRight + 0.5);
       expect(m.font).not.toMatch(/Gochi/i);
-      expect(m.text).toMatch(/^[0-9a-f]{64}$/);
+      expect(m.text).toBe(pickupWords);
+      const returned = await tearOffTo(page, testInfo, 'return.html');
+      const payload = /<script id="record" type="application\/json">([\s\S]*?)<\/script>/.exec(returned.text);
+      expect(payload).not.toBeNull();
+      const fields = JSON.parse(payload![1]!) as { fields: { id: string; value: unknown }[] };
+      expect(fields.fields.find((field) => field.id === 'pickup-seal')?.value).toBe(pickupSeal);
     });
   });
 }

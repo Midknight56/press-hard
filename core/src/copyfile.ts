@@ -1,5 +1,7 @@
 import { CHECK_LIB } from './generated/check-script.js';
 import { changedLines, readLineMarks, writeLineMarks } from './lines.js';
+import { readableDate } from './dates.js';
+import { PICKUP_DATE_FIELD, PICKUP_SEAL_FIELD } from './rental.js';
 import { sealWords } from './seal.js';
 import type { Field, HandoverRecord, Photo, Signature } from './types.js';
 import { validateRecord } from './validate.js';
@@ -73,6 +75,19 @@ const checkScript = (): string =>
     '          if (img.getAttribute("width") !== String(photo.width) || img.getAttribute("height") !== String(photo.height)) return false;',
     '        }',
     '      } else {',
+    '        var words = f.id === "pickup-seal" && f.kind === "text" && typeof f.value === "string" && /^[0-9a-f]{64}$/.test(f.value) ? sealWords(f.value) : "";',
+    '        var human = f.id === "pickup-date" && f.kind === "text" ? readableDate(f.value) : "";',
+    '        if (words !== "") {',
+    '          var rw = dd.querySelector(".ref-words");',
+    '          var rh = dd.querySelector(".ref-hash");',
+    '          if (!rw || !rh || rw.textContent !== words || rh.textContent !== f.value) return false;',
+    '          continue;',
+    '        }',
+    '        if (human !== "") {',
+    '          var when = dd.querySelector("time");',
+    '          if (!when || when.textContent !== human || when.getAttribute("datetime") !== f.value) return false;',
+    '          continue;',
+    '        }',
     '        var expectedVal = (f.value === null || f.value === "") ? "Not filled" : (f.value + (f.kind === "number" && f.unit ? " " + f.unit : ""));',
     '        if (dd.textContent !== expectedVal) return false;',
     '      }',
@@ -136,7 +151,9 @@ h2 { margin: 20px 0 6px; font-size: 1.05rem; }
 .meta { margin: 0 0 12px; color: #55524a; }
 dl { margin: 0; }
 dt { margin-top: 10px; font-weight: 600; }
-dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+dd { margin: 2px 0 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.ref-words { font-weight: 700; }
+.ref-hash { display: block; font-family: ui-monospace, Consolas, monospace; font-size: 0.75rem; color: #55524a; }
 .empty { color: #66625a; }
 img { display: block; max-width: 100%; height: auto; border: 1px solid #8a857a; }
 figure { margin: 8px 0; }
@@ -190,6 +207,13 @@ function renderField(field: Field, photos: Photo[], shown: Set<string>): string 
     return `${label}<dd>${renderPhoto(photo, field.label)}</dd>`;
   }
   if (field.value === null || field.value === '') return `${label}<dd class="empty">Not filled</dd>`;
+  // The pickup a return refers to: its four seal words lead, the full seal follows in small type.
+  if (field.id === PICKUP_SEAL_FIELD && field.kind === 'text' && /^[0-9a-f]{64}$/.test(field.value)) {
+    return `${label}<dd><span class="ref-words">${escapeHtml(sealWords(field.value))}</span> <span class="ref-hash">${escapeHtml(field.value)}</span></dd>`;
+  }
+  if (field.id === PICKUP_DATE_FIELD && field.kind === 'text' && readableDate(field.value) !== '') {
+    return `${label}<dd><time datetime="${escapeHtml(field.value)}">${escapeHtml(readableDate(field.value))}</time></dd>`;
+  }
   const unit = field.kind === 'number' && field.unit ? ` ${field.unit}` : '';
   return `${label}<dd>${escapeHtml(field.value + unit)}</dd>`;
 }
@@ -269,6 +293,13 @@ export function parseCopyFile(
   return { ok: true, record: value as HandoverRecord };
 }
 
+/** Copies made before the seal words existed show the pickup seal as its full 64-character hash in plain text. Only a return without the signed pickup date can have that shape. The visible hash must still equal the signed one. */
+function isLegacyPickupSealShown(field: Field, record: HandoverRecord, visible: string): boolean {
+  if (field.id !== PICKUP_SEAL_FIELD || field.kind !== 'text' || field.value === null || !/^[0-9a-f]{64}$/.test(field.value)) return false;
+  if (record.fields.some((f) => f.id === PICKUP_DATE_FIELD)) return false;
+  return visible.includes(`<dt>${escapeHtml(field.label)}</dt><dd>${escapeHtml(field.value)}</dd>`);
+}
+
 function findVisibleChangedLines(text: string, record: HandoverRecord): string[] {
   const changed: string[] = [];
   const open = text.indexOf(RECORD_OPEN);
@@ -293,7 +324,7 @@ function findVisibleChangedLines(text: string, record: HandoverRecord): string[]
   const shown = new Set<string>();
   for (const field of record.fields) {
     const rendered = renderField(field, record.photos, shown);
-    if (!visible.includes(rendered)) {
+    if (!visible.includes(rendered) && !isLegacyPickupSealShown(field, record, visible)) {
       changed.push(`fields.${field.id}`);
     }
   }

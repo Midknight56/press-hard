@@ -1,4 +1,4 @@
-import { sealWords, type Field, type HandoverRecord, type Photo, type Signature } from 'core';
+import { PICKUP_DATE_FIELD, PICKUP_SEAL_FIELD, readableDate, sealWords, type Field, type HandoverRecord, type Photo, type Signature } from 'core';
 import { prefersReducedMotion } from '../motion.js';
 import type { Template, TemplateField } from '../templates/types.js';
 
@@ -90,8 +90,13 @@ function signatureSvg(signature: Signature): SVGSVGElement {
   return svg;
 }
 
+const HEX64 = /^[0-9a-f]{64}$/;
+
 function shownValue(line: Line, value: string | null): string {
   if (value === null || value === '') return '';
+  // The pickup a return refers to is named by its four seal words and its date. The full seal stays in the record.
+  if (line.id === PICKUP_SEAL_FIELD && HEX64.test(value)) return sealWords(value);
+  if (line.id === PICKUP_DATE_FIELD) return readableDate(value) || value;
   return line.kind === 'number' && line.unit ? `${value} ${line.unit}` : value;
 }
 
@@ -118,6 +123,41 @@ function textInput(controlId: string, value: string, inputMode?: string): HTMLIn
   return input;
 }
 
+/** The line that holds free notes. It is a text area that grows to its text, so a long note is never cut off. */
+const NOTE_FIELD = 'damage';
+
+function fitToText(area: HTMLTextAreaElement): void {
+  area.style.height = 'auto';
+  area.style.height = `${area.scrollHeight}px`;
+}
+
+function noteControl(line: Line, value: string, emit: (c: FormChange) => void): HTMLElement {
+  const area = el('textarea');
+  area.rows = 1;
+  area.maxLength = MAX_TEXT;
+  area.value = value;
+  area.setAttribute('data-control', `field-${line.id}`);
+  const fit = () => fitToText(area);
+  area.addEventListener('input', () => {
+    inkInArea(area);
+    fit();
+    emit({ kind: 'field', id: line.id, value: area.value });
+  });
+  // A paste, a prefilled value, a restored draft and a change of width all show here: the box is measured when it is on the page.
+  if (typeof ResizeObserver === 'function') new ResizeObserver(fit).observe(area);
+  fit();
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(fit);
+  return area;
+}
+
+function inkInArea(area: HTMLTextAreaElement): void {
+  if (typeof area.animate !== 'function') return;
+  area.animate([{ textShadow: '0 0 2px currentColor' }, { textShadow: '0 0 0 transparent' }], {
+    duration: prefersReducedMotion() ? 150 : INK_IN_MS,
+    easing: 'ease-out',
+  });
+}
+
 function editControl(line: Line, field: Field | undefined, emit: (c: FormChange) => void): HTMLElement {
   const current = field?.value ?? null;
   if (line.kind === 'choice') {
@@ -134,6 +174,7 @@ function editControl(line: Line, field: Field | undefined, emit: (c: FormChange)
     );
     return select;
   }
+  if (line.id === NOTE_FIELD) return noteControl(line, current ?? '', emit);
   const input = textInput(`field-${line.id}`, current ?? '', line.kind === 'number' ? 'decimal' : undefined);
   input.addEventListener('input', () => emit({ kind: 'field', id: line.id, value: input.value }));
   const wrap = el('span', 'control-wrap');
@@ -206,6 +247,8 @@ export function renderForm(record: HandoverRecord, options: RenderOptions): HTML
 
   for (const line of lines) {
     const field = record.fields.find((f) => f.id === line.id);
+    // A locked reference line with no value (a return begun before it existed) is left out, and no value is made up.
+    if (line.id === PICKUP_DATE_FIELD && (field?.value ?? '') === '') continue;
     const row = lineShell(line.id, line.label, line.kind);
     // While filling, a line that may stay empty says so on its label, so that nobody has to guess.
     // The word is drawn by CSS after the label (app.css), so the label text stays the label.
@@ -223,7 +266,7 @@ export function renderForm(record: HandoverRecord, options: RenderOptions): HTML
       }
     } else if (mode === 'edit' && line.locked !== true) {
       row.append(editControl(line, field, emit));
-      const control = row.querySelector<HTMLElement>('input, select');
+      const control = row.querySelector<HTMLElement>('input, select, textarea');
       if (control !== null) nameByLabel(row, control);
     } else {
       row.append(el('span', 'value', shownValue(line, field?.value ?? null)));

@@ -444,7 +444,7 @@ export function createFillScreen(options: FillOptions): FillScreen {
     if (missingId === null) return;
     const target = element.querySelector('[data-missing="true"]');
     if (target !== null) {
-      const control = target.querySelector<HTMLElement>('input, select, button');
+      const control = target.querySelector<HTMLElement>('input, select, textarea, button');
       const place: HTMLElement = control ?? (target as HTMLElement);
       if (typeof place.scrollIntoView === 'function') place.scrollIntoView({ block: 'center' });
       if (control === null) place.setAttribute('tabindex', '-1');

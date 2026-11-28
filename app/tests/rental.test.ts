@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { buildCopyFile, parseCopyFile, pickupReference, sealRecord, type HandoverRecord } from 'core';
+import { buildCopyFile, parseCopyFile, pickupReference, sealRecord, sealWords, type HandoverRecord } from 'core';
 import { describe, expect, it, vi } from 'vitest';
 import { photoFromResult } from '../src/photo.js';
 import { analysePair, copyKind, linkedReturnTemplate, startReturn } from '../src/rental.js';
@@ -73,7 +73,7 @@ describe('the return of a pickup', () => {
     const form = renderForm(startReturn(pickup), { mode: 'edit', template: linkedReturnTemplate, onChange: () => undefined });
     const line = form.querySelector('[data-field="pickup-seal"]');
     expect(line?.querySelector('input')).toBeNull();
-    expect(line?.querySelector('.value')?.textContent).toBe(pickup.seal);
+    expect(line?.querySelector('.value')?.textContent).toBe(sealWords(pickup.seal as string));
     expect(form.querySelector('[data-field="item"] input')).not.toBeNull();
   });
 
@@ -112,8 +112,8 @@ describe('the pair on the Check a copy page', () => {
     const root = await check(file(pickup), file(ret));
     expect(root.querySelector('[data-role="rental-pair"]')?.getAttribute('data-status')).toBe('matched');
     expect(text(root, 'pair-status')).toContain('Matched pair');
-    expect(text(root, 'pickup-sealed')).toBe('2026-11-27T09:00:00Z');
-    expect(text(root, 'return-sealed')).toBe('2026-11-27T09:30:00Z');
+    expect(text(root, 'pickup-sealed')).toBe('27 November 2026, 09:00 UTC');
+    expect(text(root, 'return-sealed')).toBe('27 November 2026, 09:30 UTC');
     expect(text(root, 'pickup-integrity')).toBe('Seal matches');
     expect(text(root, 'return-integrity')).toBe('Seal matches');
     expect(text(root, 'pair-same-day')).toContain('same day');
@@ -131,8 +131,8 @@ describe('the pair on the Check a copy page', () => {
   it('gives the same answer when the files come in the other order', async () => {
     const root = await check(file(ret), file(pickup));
     expect(root.querySelector('[data-role="rental-pair"]')?.getAttribute('data-status')).toBe('matched');
-    expect(text(root, 'pickup-sealed')).toBe('2026-11-27T09:00:00Z');
-    expect(text(root, 'return-sealed')).toBe('2026-11-27T09:30:00Z');
+    expect(text(root, 'pickup-sealed')).toBe('27 November 2026, 09:00 UTC');
+    expect(text(root, 'return-sealed')).toBe('27 November 2026, 09:30 UTC');
     root.remove();
   });
 

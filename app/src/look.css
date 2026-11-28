@@ -514,6 +514,7 @@
     pointer-events: auto;
   }
 
+  .form-edit .line textarea,
   .form-edit .line input[type='text'],
   .form-edit .line select {
     display: block;
@@ -531,6 +532,7 @@
     text-overflow: ellipsis;
   }
 
+  .form-edit .line textarea:focus-visible,
   .form-edit .line input[type='text']:focus-visible,
   .form-edit .line select:focus-visible {
     outline: 2px solid var(--ph-stamp);
@@ -540,6 +542,14 @@
   .form-edit .line:focus-within:not(.line-photo) {
     /* A tint as a picture layer, not a background colour: the colour of the cell stays the paper. */
     background-image: linear-gradient(rgb(179 58 18 / 0.07), rgb(179 58 18 / 0.07));
+  }
+
+  /* The note box grows to its text (form/index.ts sets its height). It never scrolls inside and has no drag handle. */
+  .form-edit .line textarea {
+    resize: none;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
   }
 
   .form-edit .line select {
@@ -949,7 +959,8 @@
     }
 
     .form .line .value,
-    .form-edit .line input[type='text'],
+    .form-edit .line textarea,
+  .form-edit .line input[type='text'],
     .form-edit .line select {
       font-size: 26px;
     }

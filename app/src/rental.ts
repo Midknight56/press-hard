@@ -1,6 +1,8 @@
 import {
+  PICKUP_DATE_FIELD,
   PICKUP_SEAL_FIELD,
   pickupReference,
+  readableDate,
   RENTAL_PICKUP_TEMPLATE,
   sealWords,
   type HandoverRecord,
@@ -19,6 +21,8 @@ export const linkedReturnTemplate: Template = {
   fields: [
     ...rentalReturn.fields.map((f) => (f.id === 'damage' || f.id === 'photo-front' ? { ...f, required: true } : f)),
     { id: PICKUP_SEAL_FIELD, label: 'Pickup seal', kind: 'text', required: true, locked: true },
+    // The sealed-at text of the pickup. Optional: a return begun before this line existed has none, and no date is made up.
+    { id: PICKUP_DATE_FIELD, label: 'Pickup date', kind: 'text', required: false, locked: true },
   ],
 };
 
@@ -50,6 +54,7 @@ export function startReturn(pickup: HandoverRecord): HandoverRecord {
     fields: [
       { id: 'item', label: 'Item', kind: 'text', value: item?.value ?? null },
       { id: PICKUP_SEAL_FIELD, label: 'Pickup seal', kind: 'text', value: pickup.seal },
+      ...(pickup.sealedAt === null ? [] : [{ id: PICKUP_DATE_FIELD, label: 'Pickup date', kind: 'text' as const, value: pickup.sealedAt }]),
     ],
     photos: [],
     signatures: [],
@@ -104,6 +109,10 @@ export function analysePair(a: PairSide, b: PairSide): PairView | null {
   }
   if (itemOf(pickup.record) !== itemOf(ret.record)) {
     reasons.push(`Different item: pickup ${itemOf(pickup.record) || 'none'}, return ${itemOf(ret.record) || 'none'}.`);
+  }
+  const claimed = ret.record.fields.find((f) => f.id === PICKUP_DATE_FIELD)?.value;
+  if (typeof claimed === 'string' && claimed !== pickup.record.sealedAt) {
+    reasons.push(`The return says the pickup was sealed ${readableDate(claimed) || claimed}, but this pickup was sealed ${readableDate(pickup.record.sealedAt) || 'at no known time'}.`);
   }
   const before = Date.parse(pickup.record.sealedAt ?? '');
   const after = Date.parse(ret.record.sealedAt ?? '');

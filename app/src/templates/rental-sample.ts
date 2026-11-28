@@ -1,4 +1,4 @@
-import { PICKUP_SEAL_FIELD, type HandoverRecord, type Photo } from 'core';
+import { PICKUP_DATE_FIELD, PICKUP_SEAL_FIELD, type HandoverRecord, type Photo } from 'core';
 import { photoFromResult } from '../photo.js';
 import { startReturn } from '../rental.js';
 import { sampleRecord, SAMPLE_TRAILER } from './sample.js';
@@ -131,6 +131,7 @@ export function samplePickup(photos: SamplePhotos): HandoverRecord {
 export function sampleReturn(pickup: HandoverRecord, photos: SamplePhotos): HandoverRecord {
   const base = startReturn(pickup);
   const reference = base.fields.find((f) => f.id === PICKUP_SEAL_FIELD);
+  const date = base.fields.find((f) => f.id === PICKUP_DATE_FIELD);
   return {
     ...base,
     fields: [
@@ -142,6 +143,7 @@ export function sampleReturn(pickup: HandoverRecord, photos: SamplePhotos): Hand
       { id: 'photo-front', label: 'Photo, front', kind: 'photo', value: null, photoDigest: photos.returnFront.digest },
       { id: 'photo-back', label: 'Photo, back', kind: 'photo', value: null, photoDigest: photos.returnBack.digest },
       ...(reference === undefined ? [] : [reference]),
+      ...(date === undefined ? [] : [date]),
     ],
     photos: [{ ...photos.returnFront }, { ...photos.returnBack }],
     signatures: structuredClone(RETURN_SIGNATURES),

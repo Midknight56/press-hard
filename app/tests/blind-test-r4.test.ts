@@ -154,7 +154,7 @@ describe('lead 4: the landing page opens the prefilled rental return', () => {
     expect(link?.textContent?.trim()).toBe(appWords);
   });
 
-  it('keeps the Open the app button', () => {
-    expect(doc.querySelector('a[data-control="start"]')?.textContent?.trim()).toBe('Open the app');
+  it('keeps the link to the app', () => {
+    expect(doc.querySelector('a[data-control="start"]')?.textContent?.trim()).toBe('Start your own receipt');
   });
 });

@@ -65,7 +65,7 @@ export async function walkScreens(
 
   // Compare from the Library: the saved copy is the first copy, then a received copy with one line changed.
   await page.click('[data-control="nav-library"]');
-  await page.click('[data-control^="compare-"]');
+  await page.click('[data-role="record"] [data-control^="compare-"]');
   await expectScreen(page, 'verify');
   await page.locator('[data-role="saved-copy"]').waitFor();
   await visit('verify, saved copy');

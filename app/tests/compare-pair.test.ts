@@ -71,8 +71,8 @@ describe('ready example', () => {
     expect(role(el, 'pair-status')?.textContent).toContain('Matched pair');
     expect(role(el, 'pickup-integrity')?.textContent).toBe('Seal matches');
     expect(role(el, 'return-integrity')?.textContent).toBe('Seal matches');
-    expect(role(el, 'pickup-sealed')?.textContent).toMatch(/^2026-/);
-    expect(role(el, 'return-sealed')?.textContent).toMatch(/^2026-/);
+    expect(role(el, 'pickup-sealed')?.textContent).toMatch(/^\d+ November 2026/);
+    expect(role(el, 'return-sealed')?.textContent).toMatch(/^\d+ November 2026/);
     expect(role(el, 'pickup-sealed')?.textContent).not.toBe(role(el, 'return-sealed')?.textContent);
     expect(role(el, 'pickup-words')?.textContent).toMatch(/^\w+-\w+-\w+-\w+$/);
     expect(role(el, 'pair-notes')?.textContent).toContain('One scratch on the left panel');

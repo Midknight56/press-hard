@@ -18,23 +18,24 @@
         </nav>
       </header>
       <main class="hero">
-        <h1>Fill the form. Press hard. Keep the copy.</h1>
-        <p class="lead">Two people fill one form on one phone. Both sign. Each leaves with the same sealed copy.</p>
+        <h1 data-role="problem">Was that scratch there at pickup?</h1>
+        <p class="lead" data-role="context">See a made-up pickup and return side by side, with the changed line shown.</p>
         <p class="actions try-actions">
-          <a class="nav-link primary" data-control="open-prefilled" href="app/#prefilled">Try it prefilled: rental return</a>
-          <a class="nav-link primary" data-control="open-compare" href="verify/#compare">Compare two copies</a>
+          <a class="nav-link primary" data-control="open-compare-example" href="verify/#rental-example">Compare pickup and return</a>
         </p>
-        <p class="actions try-actions rental-actions">
-          <a class="nav-link primary" data-control="open-rental" href="app/#rental">Try rental pickup and return</a>
-          <a class="nav-link" data-control="open-pickup" href="app/#pickup">Start a rental pickup</a>
-        </p>
+        <nav class="more-links" aria-label="More ways to start">
+          <a data-control="start" href="app/">Start your own receipt</a>
+          <a data-control="open-rental" href="app/#rental">Try rental pickup and return</a>
+          <a data-control="open-pickup" href="app/#pickup">Start a rental pickup</a>
+          <a data-control="open-prefilled" href="app/#prefilled">Try it prefilled: rental return</a>
+          <a data-control="open-compare" href="verify/#compare">Compare two copies</a>
+        </nav>
+        <p class="lead">Fill the form. Press hard. Keep the copy.</p>
+        <p class="lead">Two people fill one form on one phone. Both sign. Each leaves with the same sealed copy.</p>
         <div id="loop" class="loop" aria-hidden="true"></div>
         <p id="loop-caption" class="loop-caption" role="status">Press and hold the stamp</p>
         <p class="lead">A changed copy no longer matches its seal, and the changed line is shown.</p>
         <p class="lead">The four seal words name the copy. Anyone can check a copy with them.</p>
-        <p class="actions">
-          <a class="nav-link primary" data-control="start" href="app/">Open the app</a>
-        </p>
       </main>
     </div>
     <script type="module" src="/site/landing.ts"></script>

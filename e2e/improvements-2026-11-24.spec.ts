@@ -26,24 +26,18 @@ async function expectInsideFirstView(page: Page, control: string, height: number
 
 test.describe('item 1: both ways to try, first screen', () => {
   for (const size of SIZES) {
-    test(`${size.width}x${size.height}: both actions are inside the first view, above the loop`, async ({ page, context }) => {
+    test(`${size.width}x${size.height}: the problem and the one main action are inside the first view`, async ({ page, context }) => {
       const watcher = watch(context);
       await page.setViewportSize(size);
       await page.goto('/');
       await expectScreen(page, 'landing');
       await page.evaluate(() => document.fonts.ready.then(() => undefined));
-      await expectInsideFirstView(page, 'open-prefilled', size.height, size.width);
-      await expectInsideFirstView(page, 'open-compare', size.height, size.width);
-      const a = (await page.locator('[data-control="open-prefilled"]').boundingBox())!;
-      const b = (await page.locator('[data-control="open-compare"]').boundingBox())!;
-      const loop = (await page.locator('#loop').boundingBox())!;
-      expect(a.y + a.height).toBeLessThanOrEqual(loop.y);
-      expect(b.y + b.height).toBeLessThanOrEqual(loop.y);
-      const gapY = Math.max(a.y - (b.y + b.height), b.y - (a.y + a.height));
-      const gapX = Math.max(a.x - (b.x + b.width), b.x - (a.x + a.width));
-      expect(Math.max(gapX, gapY), 'space between the two actions').toBeGreaterThanOrEqual(12);
-      await expect(page.locator('[data-control="open-prefilled"]')).toHaveText('Try it prefilled: rental return');
-      await expect(page.locator('[data-control="open-compare"]')).toHaveText('Compare two copies');
+      await expectInsideFirstView(page, 'open-compare-example', size.height, size.width);
+      const h1 = (await page.locator('[data-role="problem"]').boundingBox())!;
+      expect(h1.y + h1.height, 'problem sentence in the first view').toBeLessThanOrEqual(size.height);
+      await expect(page.locator('[data-role="problem"]')).toHaveText('Was that scratch there at pickup?');
+      await expect(page.locator('[data-control="open-compare-example"]')).toHaveText('Compare pickup and return');
+      await expect(page.locator('.nav-link.primary')).toHaveCount(1);
       watcher.assertClean();
     });
   }

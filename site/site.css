@@ -165,3 +165,25 @@
     transition: none;
   }
 }
+/* Ordinary links under the one primary button. Plain underlined text, 44 px tall touch rows. */
+.more-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin: 0 0 16px;
+}
+
+.more-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 4px;
+  color: var(--paper);
+  text-decoration: underline;
+}
+
+.more-links a:focus-visible {
+  outline: 3px solid var(--paper);
+  outline-offset: 2px;
+}

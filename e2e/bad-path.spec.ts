@@ -83,7 +83,7 @@ test('bad path: changed copy, text file, copy with no seal', async ({ page, cont
 
   // Compare from the Library: the saved record is the first copy, the changed file is the second.
   await page.click('[data-control="nav-library"]');
-  await page.click('[data-control^="compare-"]');
+  await page.click('[data-role="record"] [data-control^="compare-"]');
   await expectScreen(page, 'verify');
   await expect(page.locator('[data-role="saved-copy"]')).toContainText('Your saved copy');
   await page.setInputFiles('[data-control="verify-file"]', changed);

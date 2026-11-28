@@ -17,7 +17,9 @@ h2 { margin: 20px 0 6px; font-size: 1.05rem; }
 .meta { margin: 0 0 12px; color: #55524a; }
 dl { margin: 0; }
 dt { margin-top: 10px; font-weight: 600; }
-dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+dd { margin: 2px 0 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.ref-words { font-weight: 700; }
+.ref-hash { display: block; font-family: ui-monospace, Consolas, monospace; font-size: 0.75rem; color: #55524a; }
 .empty { color: #66625a; }
 img { display: block; max-width: 100%; height: auto; border: 1px solid #8a857a; }
 figure { margin: 8px 0; }
@@ -201,6 +203,19 @@ const WORDS = [
     'lark', 'lime', 'lynx', 'mint', 'moth', 'oak', 'pine', 'plank',
     'rain', 'sky', 'tree', 'vine', 'wagon', 'zest', 'maize', 'robe',
 ];
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const DATE_TEXT = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/;
+function readableDate(text) {
+    const m = DATE_TEXT.exec(text !== null && text !== void 0 ? text : '');
+    const month = m === null ? undefined : MONTH_NAMES[Number(m[2]) - 1];
+    if (m === null || month === undefined || Number(m[3]) < 1 || Number(m[3]) > 31)
+        return '';
+    const day = `${Number(m[3])} ${month} ${m[1]}`;
+    if (m[4] === undefined)
+        return day;
+    const zone = m[6] === undefined ? '' : m[6] === 'Z' ? ' UTC' : ` ${m[6]}`;
+    return `${day}, ${m[4]}:${m[5]}${zone}`;
+}
 
 function sealWords(sealHex) {
   if (typeof sealHex !== "string" || !/^[0-9a-f]{64}$/.test(sealHex)) return "";
@@ -251,6 +266,19 @@ function checkVisible(record, main) {
           if (img.getAttribute("width") !== String(photo.width) || img.getAttribute("height") !== String(photo.height)) return false;
         }
       } else {
+        var words = f.id === "pickup-seal" && f.kind === "text" && typeof f.value === "string" && /^[0-9a-f]{64}$/.test(f.value) ? sealWords(f.value) : "";
+        var human = f.id === "pickup-date" && f.kind === "text" ? readableDate(f.value) : "";
+        if (words !== "") {
+          var rw = dd.querySelector(".ref-words");
+          var rh = dd.querySelector(".ref-hash");
+          if (!rw || !rh || rw.textContent !== words || rh.textContent !== f.value) return false;
+          continue;
+        }
+        if (human !== "") {
+          var when = dd.querySelector("time");
+          if (!when || when.textContent !== human || when.getAttribute("datetime") !== f.value) return false;
+          continue;
+        }
         var expectedVal = (f.value === null || f.value === "") ? "Not filled" : (f.value + (f.kind === "number" && f.unit ? " " + f.unit : ""));
         if (dd.textContent !== expectedVal) return false;
       }

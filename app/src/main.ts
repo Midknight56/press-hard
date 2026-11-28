@@ -25,6 +25,7 @@ import { openStore, type Store } from './store.js';
 import { getTemplate, templates, type Template } from './templates/index.js';
 import { drawSamplePhotos, sampleReturn, samplePickup } from './templates/rental-sample.js';
 import { sampleRecord } from './templates/sample.js';
+import { FIRST_ACTION, FIRST_CONTEXT, FIRST_PROBLEM, FIRST_ROUTE } from './first-screen.js';
 import { VERDICT_TEXT } from './verify/check.js';
 import { RENTAL_EXAMPLE_HASH } from './verify/example.js';
 
@@ -132,12 +133,33 @@ async function start(): Promise<void> {
   /** Seals of the sample pickups of this visit. Their return starts prefilled, with sample signatures that the screen names. */
   const sampleSeals = new Set<string>();
 
+  /** The problem sentence and the one main action, above the editable sample pickup. Same words and route as the landing page. */
+  function firstScreenPanel(): HTMLElement {
+    const panel = document.createElement('section');
+    panel.className = 'first-screen';
+    panel.setAttribute('data-role', 'first-screen');
+    const problem = document.createElement('p');
+    problem.className = 'first-problem';
+    problem.textContent = FIRST_PROBLEM;
+    const context = document.createElement('p');
+    context.className = 'first-context';
+    context.textContent = FIRST_CONTEXT;
+    const link = document.createElement('a');
+    link.className = 'nav-link primary';
+    link.setAttribute('data-control', 'open-compare-example');
+    link.href = new URL(FIRST_ROUTE, location.href).href;
+    link.textContent = FIRST_ACTION;
+    panel.append(problem, context, link);
+    return panel;
+  }
+
   /** The prefilled rental pickup: the first of the two events of the rental sample. */
   async function showRentalSample(): Promise<void> {
     try {
       const photos = await drawSamplePhotos();
       showFill(getTemplate('rental-pickup') as Template, samplePickup(photos), true, undefined, false, {
         badge: 'Prefilled sample. Sample signatures',
+        lead: firstScreenPanel(),
         again: () => void showRentalSample(),
         onSealed: (record) => {
           if (record.seal !== undefined) sampleSeals.add(record.seal);
@@ -187,7 +209,7 @@ async function start(): Promise<void> {
     isSample = false,
     resumeId?: string,
     quiet = false,
-    extra: { badge?: string; again?: () => void; onSealed?: (record: HandoverRecord) => void } = {},
+    extra: { badge?: string; lead?: HTMLElement; again?: () => void; onSealed?: (record: HandoverRecord) => void } = {},
   ): void {
     beacon.send('form_start', template.id);
     const draftId = resumeId ?? `draft-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
@@ -223,6 +245,7 @@ async function start(): Promise<void> {
       badge.textContent = extra.badge ?? 'Prefilled';
       fill.element.prepend(badge);
     }
+    if (extra.lead !== undefined) fill.element.prepend(extra.lead);
     mount(
       fill.element,
       () => {

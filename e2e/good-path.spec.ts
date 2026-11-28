@@ -103,7 +103,7 @@ test('good path: pick, fill, photo, sign twice, press, tear off, verify, change 
 
   // Compare from the Library: the saved record is the first copy, the torn off file is the second.
   await page.click('[data-control="nav-library"]');
-  await page.click('[data-control^="compare-"]');
+  await page.click('[data-role="record"] [data-control^="compare-"]');
   await expectScreen(page, 'verify');
   await expect(page.locator('[data-role="saved-copy"]')).toContainText(words);
   await page.setInputFiles('[data-control="verify-file"]', copy.path);
