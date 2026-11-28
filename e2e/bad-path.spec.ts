@@ -218,6 +218,26 @@ test('bad path, tool loan: an empty Return by keeps the stamp locked, and a chan
   await expect(page.locator('.line.changed')).toHaveCount(1);
   watcher.assertClean();
 });
+test('bad path: a mileage below 0 is refused and nothing is sealed', async ({ page, context }) => {
+  const watcher = watch(context);
+  await page.goto('/app/#rental');
+  await expectScreen(page, 'fill');
+  await page.fill('[data-control="party-giver"]', 'Ada Test');
+  await page.fill('[data-control="party-receiver"]', 'Bo Odd');
+  await page.fill('[data-control="field-item"]', 'Bike');
+  await page.selectOption('[data-control="field-condition"]', 'worn');
+  await page.fill('[data-control="field-mileage"]', '-9999');
+  await holdStamp(page, 1500);
+  await expect(page.locator('[data-role="instruction"]')).toHaveText('Mileage cannot be less than 0');
+  await expect(page.locator('[data-screen="copy"]')).toHaveCount(0);
+  expect(await page.locator('[data-control="stamp"]').getAttribute('data-locked')).toBe('true');
+  for (const ok of ['0', '12040.5']) {
+    await page.fill('[data-control="field-mileage"]', ok);
+    await expect(page.locator('[data-role="instruction"]')).not.toHaveText('Mileage cannot be less than 0');
+  }
+  watcher.assertClean();
+});
+
 test.describe('service worker blocked', () => {
   test.use({ serviceWorkers: 'block' });
 

@@ -329,7 +329,9 @@ describe('bug 7: the number of keys is a whole number from 0 to 99', () => {
 
   it('leaves other number lines alone', () => {
     const mileage = getTemplate('rental-return')?.fields.find((f) => f.id === 'mileage');
-    expect(fieldProblem(mileage as NonNullable<typeof mileage>, '-1.5')).toBeNull();
+    expect(fieldProblem(mileage as NonNullable<typeof mileage>, '1.5')).toBeNull();
+    // A negative mileage was allowed here before 2026-11-28. It is now refused (tests/min-number.test.ts).
+    expect(fieldProblem(mileage as NonNullable<typeof mileage>, '-1.5')).toBe('Mileage cannot be less than 0');
   });
 });
 describe('bug 8: the changed demo copy shows its changed line on its own', () => {

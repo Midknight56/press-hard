@@ -43,6 +43,9 @@ const hasStrokes = (strokes: number[][] | undefined) => (strokes ?? []).some((s)
 
 /** The plain message for a value that a number line does not allow, or null when the value is allowed or the line has no such rule. */
 export function fieldProblem(line: TemplateField, value: string | null): string | null {
+  if (line.min !== undefined && value !== null && NUMBER_TEXT.test(value) && Number(value) < line.min) {
+    return `${line.label} cannot be less than ${line.min}`;
+  }
   if (line.whole === undefined || value === null || value === "") return null;
   const { min, max } = line.whole;
   const allowed = /^(0|[1-9][0-9]*)$/.test(value) && Number(value) >= min && Number(value) <= max;
@@ -260,6 +263,8 @@ export function createFillScreen(options: FillOptions): FillScreen {
     const line = lines.find((l) => l.id === missingId);
     const label = line?.label ?? 'the marked line';
     const value = values.get(missingId) ?? null;
+    const below = line === undefined ? null : fieldProblem(line, value);
+    if (below !== null && line?.min !== undefined && below.endsWith(`than ${line.min}`)) return below;
     if (line?.kind === 'number' && value !== null && value.trim() !== '') return `Write a number in ${label}`;
     if (line?.kind === 'photo') return `Add a photo in ${label}`;
     return `Fill in ${label}`;
