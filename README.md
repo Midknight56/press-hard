@@ -49,10 +49,10 @@ npm run build
 
 | Suite | Tests | Result |
 | --- | --- | --- |
-| core: record, seal, copy file, compare, README and steering checks | 283 | pass |
+| core: record, seal, copy file, compare, README and steering checks | 299 | pass |
 | mcp: copycheck and formguide servers | 50 | pass |
-| app: screens, store, art | 525 | pass |
-| browser: good path, bad path, layout, carbon copy, carbon copy reveal, fonts and look, contrast, print, offline, site, keyboard signing, drafts, back button, words on screen, sub path, accessibility scan | 166 | pass |
+| app: screens, store, art | 578 | pass |
+| browser: good path, bad path, layout, carbon copy, carbon copy reveal, fonts and look, contrast, print, offline, site, keyboard signing, drafts, back button, words on screen, sub path, accessibility scan | 188 | pass |
 
 ## Accessibility
 

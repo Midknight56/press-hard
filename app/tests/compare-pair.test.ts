@@ -110,3 +110,59 @@ describe('ready example', () => {
     expect(RENTAL_EXAMPLE_HASH).toBe('#rental-example');
   });
 });
+
+describe('pair page order: answer first', () => {
+  const order = (root: HTMLElement, selectors: string[]) => {
+    const nodes = selectors.map((s) => root.querySelector(s));
+    nodes.forEach((n, i) => expect(n, selectors[i]).not.toBeNull());
+    for (let i = 1; i < nodes.length; i++) {
+      const before = (nodes[i - 1] as Element).compareDocumentPosition(nodes[i] as Element) & Node.DOCUMENT_POSITION_FOLLOWING;
+      expect(before, `${selectors[i - 1]} comes before ${selectors[i]}`).toBeTruthy();
+    }
+  };
+  const sequence = ['h1', '[data-role="pair-status"]', '[data-role="pair-photos"]', '[data-role="damage-answer"]', '[data-role="pair-notes"]', '[data-role="pair-seals"]', '.verify-chooser'];
+
+  it('the example shows title, result, photos, damage and table, seals, then the file chooser, with one tag by the result', async () => {
+    const page = createVerifyPage();
+    document.body.append(page.element);
+    await page.loadExample(buildRentalExample(photos), RENTAL_EXAMPLE_LABEL);
+    order(page.element, sequence);
+    expect(role(page.element, 'example-label')?.previousElementSibling).toBe(role(page.element, 'pair-status'));
+    expect(page.element.querySelector('.verify-chooser-title')?.hasAttribute('hidden')).toBe(false);
+    page.element.remove();
+  });
+
+  it('two own files, either order: same order, both seal lines in one style, focus on the result heading', async () => {
+    const [pickup, ret] = buildRentalExample(photos) as [File, File];
+    for (const files of [[pickup, ret], [ret, pickup]]) {
+      const page = createVerifyPage();
+      document.body.append(page.element);
+      await page.loadFiles(files);
+      order(page.element, sequence);
+      expect(role(page.element, 'verdict')?.className).toBe(role(page.element, 'verdict-b')?.className);
+      expect(document.activeElement?.tagName).toBe('H2');
+      expect(document.activeElement?.textContent).toBe('Rental pickup and return');
+      page.element.remove();
+    }
+  });
+
+  it('a wrong pair keeps its message and the chooser stays last', async () => {
+    const [pickup] = buildRentalExample(photos) as [File, File];
+    const page = createVerifyPage();
+    document.body.append(page.element);
+    await page.loadFiles([pickup, pickup]);
+    order(page.element, ['h1', '[data-role="pair-status"]', '[data-role="pair-seals"]', '.verify-chooser']);
+    expect(role(page.element, 'pair-status')?.textContent).toBe('Not a matched pair');
+    page.element.remove();
+  });
+
+  it('one file keeps the chooser first and its heading hidden', async () => {
+    const [pickup] = buildRentalExample(photos) as [File, File];
+    const page = createVerifyPage();
+    document.body.append(page.element);
+    await page.loadFiles([pickup]);
+    order(page.element, ['h1', '.verify-chooser', '[data-role="verdict"]']);
+    expect(page.element.querySelector('.verify-chooser-title')?.hasAttribute('hidden')).toBe(true);
+    page.element.remove();
+  });
+});

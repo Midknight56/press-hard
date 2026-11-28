@@ -481,8 +481,13 @@
 
   /* The locked pickup seal of a rental return: a long reference, not handwriting. The label keeps its own row and the
      value wraps below it in a plain font, at every width. Nothing is shortened. */
-  .form .line[data-field='pickup-seal'] {
+  .form .line[data-field='pickup-seal'],
+  .form .line[data-field='pickup-date'] {
     padding: 7px 8px 8px;
+  }
+
+  .form .line[data-field='pickup-date'] .value {
+    margin-top: 6px;
   }
 
   .form .line[data-field='pickup-seal'] .value {
@@ -509,7 +514,8 @@
     pointer-events: none;
   }
 
-  .form-edit .line[data-field='pickup-seal'] .label {
+  .form-edit .line[data-field='pickup-seal'] .label,
+  .form-edit .line[data-field='pickup-date'] .label {
     position: static;
     pointer-events: auto;
   }

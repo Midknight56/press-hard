@@ -64,7 +64,7 @@ function figure(role: string, label: string, record: HandoverRecord, id: string)
  * The panel for one rental: pickup and return in a fixed order whatever order the files were chosen in, the date
  * and integrity of each, the notes side by side, and the photos side by side. Every value is set as text.
  */
-export function renderPair(view: PairView): HTMLElement {
+export function renderPair(view: PairView, verdicts: HTMLElement[] = []): HTMLElement {
   const panel = make('section', 'pair');
   panel.setAttribute('data-role', 'rental-pair');
   panel.setAttribute('data-status', view.verified ? 'matched' : 'not-matched');
@@ -79,18 +79,47 @@ export function renderPair(view: PairView): HTMLElement {
     for (const reason of view.reasons) reasons.append(make('li', undefined, reason));
     panel.append(reasons);
   }
-  panel.append(make('p', 'pair-note', PAIR_NOTE));
   const { pickup, ret } = view;
-  if (pickup === null || ret === null) return panel;
-
+  // The seals, dates and integrity of both events come last in the panel, both copies in one style.
+  const seals = make('section', 'pair-seals');
+  seals.setAttribute('data-role', 'pair-seals');
+  seals.append(make('h3', undefined, 'Seals and dates'), ...verdicts, make('p', 'pair-note', PAIR_NOTE));
+  if (pickup === null || ret === null) {
+    panel.append(seals);
+    return panel;
+  }
   const sides = make('div', 'pair-sides');
   sides.append(sideCard('pickup', 1, pickup), sideCard('return', 2, ret));
-  panel.append(sides);
+  seals.append(sides);
   if (view.sameDay) {
     const same = make('p', 'pair-note', 'Both copies are dated the same day. The full seal times above and the pickup seal in the return give the order.');
     same.setAttribute('data-role', 'pair-same-day');
-    panel.append(same);
+    seals.append(same);
   }
+
+  const photoIds: string[] = [];
+  for (const side of [pickup, ret]) {
+    for (const f of side.record.fields) if (f.kind === 'photo' && !photoIds.includes(f.id)) photoIds.push(f.id);
+  }
+  if (photoIds.length > 0) {
+    const photos = make('section', 'pair-photos');
+    photos.setAttribute('data-role', 'pair-photos');
+    photos.append(make('h3', undefined, 'Photos, pickup on the left, return on the right'));
+    for (const id of photoIds) {
+      const label = (pickup.record.fields.find((f) => f.id === id) ?? ret.record.fields.find((f) => f.id === id))?.label ?? id;
+      const row = make('div', 'pair-photo-row');
+      row.append(figure('Pickup', label, pickup.record, id), figure('Return', label, ret.record, id));
+      photos.append(row);
+    }
+    panel.append(photos);
+  }
+
+  const answer = make('section', 'pair-answer');
+  answer.setAttribute('data-role', 'damage-answer');
+  answer.append(make('h3', undefined, DAMAGE_QUESTION));
+  answer.append(make('p', undefined, `Written at pickup: ${shown(pickup.record, 'damage')}`));
+  answer.append(make('p', undefined, `Written at return: ${shown(ret.record, 'damage')}`));
+  panel.append(answer);
 
   const ids: string[] = [];
   for (const side of [pickup, ret]) {
@@ -122,30 +151,8 @@ export function renderPair(view: PairView): HTMLElement {
     body.append(tr);
   }
   table.append(body);
-  panel.append(table);
+  panel.append(table, seals);
 
-  const answer = make('section', 'pair-answer');
-  answer.setAttribute('data-role', 'damage-answer');
-  answer.append(make('h3', undefined, DAMAGE_QUESTION));
-  answer.append(make('p', undefined, `Written at pickup: ${shown(pickup.record, 'damage')}`));
-  answer.append(make('p', undefined, `Written at return: ${shown(ret.record, 'damage')}`));
-  panel.append(answer);
 
-  const photoIds: string[] = [];
-  for (const side of [pickup, ret]) {
-    for (const f of side.record.fields) if (f.kind === 'photo' && !photoIds.includes(f.id)) photoIds.push(f.id);
-  }
-  if (photoIds.length > 0) {
-    const photos = make('section', 'pair-photos');
-    photos.setAttribute('data-role', 'pair-photos');
-    photos.append(make('h3', undefined, 'Photos, pickup on the left, return on the right'));
-    for (const id of photoIds) {
-      const label = (pickup.record.fields.find((f) => f.id === id) ?? ret.record.fields.find((f) => f.id === id))?.label ?? id;
-      const row = make('div', 'pair-photo-row');
-      row.append(figure('Pickup', label, pickup.record, id), figure('Return', label, ret.record, id));
-      photos.append(row);
-    }
-    panel.append(photos);
-  }
   return panel;
 }

@@ -88,7 +88,18 @@ export function createVerifyPage(options: VerifyPageOptions = {}): {
 
   const result = make('div', 'verify-result');
   result.setAttribute('aria-live', 'polite');
-  element.append(title, instruction, fileLabel, fileHint, typedLabel, typedHint, result);
+  // The file chooser block. Above the result for one copy, below it when the page shows a rental pair.
+  const chooser = make('div', 'verify-chooser');
+  const chooserTitle = make('h2', 'verify-chooser-title', 'Check other copies');
+  chooserTitle.hidden = true;
+  chooser.append(chooserTitle, instruction, fileLabel, fileHint, typedLabel, typedHint);
+  element.append(title, chooser, result);
+  let isExample = false;
+  function placeChooser(afterResult: boolean): void {
+    chooserTitle.hidden = !afterResult;
+    if (afterResult) result.after(chooser);
+    else title.after(chooser);
+  }
 
   let texts: string[] = [];
   /** The copy file text of the saved record, when one was taken as the first copy. */
@@ -98,6 +109,8 @@ export function createVerifyPage(options: VerifyPageOptions = {}): {
   /** Draws the result. Returns the template id of the first copy when it was a copy. */
   function render(): string | null {
     result.replaceChildren();
+    placeChooser(false);
+    if (isExample) fileHint.after(exampleLabel);
     // With a saved copy, nothing is checked until the received copy is chosen.
     if (saved !== null && texts.length < 2) return null;
     if (texts.length === 0) {
@@ -124,22 +137,25 @@ export function createVerifyPage(options: VerifyPageOptions = {}): {
     const verdict = make('p', `verdict verdict-${first.verdict}`, verdictText);
     verdict.setAttribute('data-role', 'verdict');
     verdict.setAttribute('data-verdict', first.verdict);
-    result.append(verdict);
-
     let differences: Difference[] = [];
     if (second !== undefined && second.ok) {
-      const other = make('p', 'verdict-second', `Second copy: ${VERDICT_TEXT[second.verdict]}`);
-      other.setAttribute('data-role', 'verdict-b');
-      other.setAttribute('data-verdict', second.verdict);
-      result.append(other);
       // A rental pickup and its return are read as one pair, in whatever order the files came.
       const pair = analysePair({ record: first.record, verdict: first.verdict }, { record: second.record, verdict: second.verdict });
-      if (pair !== null) {
-        result.append(renderPair(pair));
+      const other = make('p', pair === null ? 'verdict-second' : `verdict verdict-${second.verdict}`, `Second copy: ${VERDICT_TEXT[second.verdict]}`);
+      other.setAttribute('data-role', 'verdict-b');
+      other.setAttribute('data-verdict', second.verdict);
+      if (pair === null) {
+        result.append(verdict, other);
+      } else {
+        const panel = renderPair(pair, [verdict, other]);
+        result.append(panel);
+        if (isExample) panel.querySelector('[data-role="pair-status"]')?.after(exampleLabel);
+        placeChooser(saved === null);
         if (pair.verified) return first.record.form.templateId;
       }
       differences = diffRecords(first.record, second.record);
     }
+    if (second === undefined) result.append(verdict);
     const reference = second === undefined ? pickupReference(first.record) : null;
     if (reference !== null) {
       const when = readableDate(first.record.fields.find((f) => f.id === PICKUP_DATE_FIELD)?.value);
@@ -225,6 +241,7 @@ export function createVerifyPage(options: VerifyPageOptions = {}): {
 
   function load(files: File[], example: boolean, label = EXAMPLE_LABEL): Promise<void> {
     exampleLabel.textContent = label;
+    isExample = example;
     if (example) fileHint.after(exampleLabel);
     else exampleLabel.remove();
     if (example) fileInput.value = '';
@@ -249,6 +266,13 @@ export function createVerifyPage(options: VerifyPageOptions = {}): {
         texts = [...first, ...loaded];
         const templateId = render();
         if (templateId !== null && !example) options.onChecked?.(templateId);
+        // After a person chooses two files of a pair, the result heading takes focus and the page scrolls to it.
+        const heading = example ? null : result.querySelector<HTMLElement>('[data-role="rental-pair"] > h2');
+        if (heading !== null) {
+          heading.tabIndex = -1;
+          heading.focus();
+          heading.scrollIntoView?.({ block: 'start' });
+        }
       })
       .catch(() => {
         texts = first;
@@ -266,6 +290,7 @@ export function createVerifyPage(options: VerifyPageOptions = {}): {
     saved = copy.html;
     texts = [copy.html];
     savedMissing.remove();
+    isExample = false;
     exampleLabel.remove();
     savedCopy.textContent = `Your saved copy: ${sealWords(record.seal ?? '')}`;
     instruction.after(savedCopy);
