@@ -8,6 +8,10 @@ export interface PickOptions {
   onSample(): void;
   /** The prefilled rental pickup, then its return. */
   onRentalSample?(): void;
+  /** Opens the Check a copy page, where two copy files are chosen. */
+  onCompare?(): void;
+  /** Opens the Check a copy page with the made-up pickup and return already checked. */
+  onCompareExample?(): void;
 }
 
 function button(control: string, text: string, onClick: () => void): HTMLButtonElement {
@@ -71,6 +75,8 @@ export function createPickScreen(options: PickOptions): { element: HTMLElement }
   rentalList.append(
     button('rental-start', 'Start a rental pickup', () => options.onPick('rental-pickup')),
     button('rental-sample', 'Try pickup and return', () => options.onRentalSample?.()),
+    button('compare-pair', 'Compare pickup and return', () => options.onCompare?.()),
+    button('compare-example', 'Show a ready example: pickup and return', () => options.onCompareExample?.()),
   );
   rental.append(rentalTitle, rentalList);
 

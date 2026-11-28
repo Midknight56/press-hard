@@ -3,6 +3,7 @@ import { renderForm } from '../form/index.js';
 import { analysePair } from '../rental.js';
 import { prepareCopy } from '../share.js';
 import { checkCopy, lineName, placeDifferences, VERDICT_TEXT, type Checked } from './check.js';
+import { RENTAL_EXAMPLE_FAILED } from './example.js';
 import { renderPair } from './pair-view.js';
 
 function make<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
@@ -27,7 +28,9 @@ export function createVerifyPage(options: VerifyPageOptions = {}): {
   element: HTMLElement;
   loadFiles(files: File[]): Promise<void>;
   /** Checks the example copies. They are not chosen by the visitor: the file picker stays empty and a label says they are examples. */
-  loadExample(files: File[]): Promise<void>;
+  loadExample(files: File[], label?: string): Promise<void>;
+  /** Says that the ready example could not be made. The normal two file route stays. */
+  showExampleFailed(): void;
   /** Takes a saved record of this device as the first copy. The clerk then chooses only the received copy. */
   useSaved(record: HandoverRecord): void;
   /** Says that the saved record is not on this device any more. The normal two file route stays. */
@@ -219,7 +222,8 @@ export function createVerifyPage(options: VerifyPageOptions = {}): {
     return first.record.form.templateId;
   }
 
-  function load(files: File[], example: boolean): Promise<void> {
+  function load(files: File[], example: boolean, label = EXAMPLE_LABEL): Promise<void> {
+    exampleLabel.textContent = label;
     if (example) fileHint.after(exampleLabel);
     else exampleLabel.remove();
     if (example) fileInput.value = '';
@@ -282,7 +286,13 @@ export function createVerifyPage(options: VerifyPageOptions = {}): {
   }
 
   const loadFiles = (files: File[]) => load(files, false);
-  const loadExample = (files: File[]) => load(files, true);
+  const loadExample = (files: File[], label?: string) => load(files, true, label);
+  function showExampleFailed(): void {
+    result.replaceChildren();
+    const error = make('p', 'verify-error', RENTAL_EXAMPLE_FAILED);
+    error.setAttribute('data-role', 'example-failed');
+    result.append(error);
+  }
 
   fileInput.addEventListener('change', () => {
     void loadFiles(Array.from(fileInput.files ?? []));
@@ -297,5 +307,5 @@ export function createVerifyPage(options: VerifyPageOptions = {}): {
     if (dropped.length > 0) void loadFiles(dropped);
   });
 
-  return { element, loadFiles, loadExample, useSaved, showSavedMissing, ready: () => pending };
+  return { element, loadFiles, loadExample, showExampleFailed, useSaved, showSavedMissing, ready: () => pending };
 }

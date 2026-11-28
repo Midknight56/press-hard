@@ -13,6 +13,8 @@ export interface LibraryOptions {
   onCompare?(seal: string): void;
   /** Starts the dated return of a saved rental pickup. */
   onStartReturn?(seal: string): void;
+  /** Opens the Check a copy page to choose a pickup copy and a return copy. */
+  onComparePair?(): void;
   onBack(): void;
 }
 
@@ -73,7 +75,12 @@ export function createLibraryScreen(options: LibraryOptions): {
   search.autocomplete = 'off';
   search.maxLength = 200;
   searchWrap.append(searchLabel, search);
-  element.append(button('back', 'Back', options.onBack), searchWrap, list, dialogHolder);
+  element.append(
+    button('back', 'Back', options.onBack),
+    ...(options.onComparePair ? [button('compare-pair', 'Compare pickup and return', () => options.onComparePair?.())] : []),
+    searchWrap, list,
+    dialogHolder,
+  );
   let shownEntries: SealedEntry[] = [];
   let shownDrafts: Draft[] = [];
 

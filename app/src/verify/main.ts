@@ -9,6 +9,8 @@ import { registerWorker } from '../offline.js';
 import { browserHintStorage, createHints } from '../hints.js';
 import { openStore } from '../store.js';
 import { createVerifyPage } from './page.js';
+import { buildRentalExample, RENTAL_EXAMPLE_HASH, RENTAL_EXAMPLE_LABEL } from './example.js';
+import { drawSamplePhotos } from '../templates/rental-sample.js';
 import { loadSaved, savedSealFromHash } from './saved.js';
 
 registerWorker();
@@ -31,6 +33,15 @@ if (savedSeal !== null) {
   void openStore({ onNotice: () => undefined })
     .then((store) => loadSaved(page, store, savedSeal))
     .catch(() => page.showSavedMissing());
+}
+
+// The app links to verify/#rental-example. Both copies are made and sealed here with the real core, then checked like chosen
+// files. Nothing is stored and nothing is read from the draft or the Library.
+if (location.hash === RENTAL_EXAMPLE_HASH) {
+  history.replaceState(null, '', location.pathname + location.search);
+  void drawSamplePhotos()
+    .then((photos) => page.loadExample(buildRentalExample(photos), RENTAL_EXAMPLE_LABEL))
+    .catch(() => page.showExampleFailed());
 }
 
 // The landing page links to verify/#compare. The two example copies are files of the site, kept for offline use.

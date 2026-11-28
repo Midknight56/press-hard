@@ -26,6 +26,7 @@ import { getTemplate, templates, type Template } from './templates/index.js';
 import { drawSamplePhotos, sampleReturn, samplePickup } from './templates/rental-sample.js';
 import { sampleRecord } from './templates/sample.js';
 import { VERDICT_TEXT } from './verify/check.js';
+import { RENTAL_EXAMPLE_HASH } from './verify/example.js';
 
 /** The nav button that stands for each screen. The copy and the tamper screens belong to no button. */
 const CURRENT_PAGE: Record<string, string> = { pick: 'nav-home', fill: 'nav-home', library: 'nav-library', help: 'nav-help' };
@@ -122,6 +123,8 @@ async function start(): Promise<void> {
       onPick: pickForm,
       onSample: () => showSample(),
       onRentalSample: () => void showRentalSample(),
+      onCompare: () => location.assign(new URL('../verify/', location.href)),
+      onCompareExample: () => location.assign(new URL(`../verify/${RENTAL_EXAMPLE_HASH}`, location.href)),
     });
     mount(screen.element, undefined, showPick);
   }
@@ -309,6 +312,7 @@ async function start(): Promise<void> {
         });
       },
       // The Check a copy page reads the record from this device's own store. The seal in the address is not sent anywhere.
+      onComparePair: () => location.assign(new URL('../verify/', location.href)),
       onCompare: (seal) => location.assign(new URL(`../verify/#saved=${seal}`, location.href)),
       onStartReturn: (seal) => {
         void store.getSealed(seal).then((record) => {
