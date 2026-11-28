@@ -2,7 +2,7 @@
 
 ![A sealed carbon copy of a handover form on a phone, with the four seal words shown at the bottom](docs/img/hero-carbon-copy.png)
 
-Live app: https://press-hard.midknight-ent-llc.workers.dev | Video: https://youtu.be/dm2sAGhCRmQ
+Live app: https://press-hard.midknight-ent-llc.workers.dev | Video: https://youtu.be/rTdqmq5LZuM
 
 Judges, try it: https://press-hard.midknight-ent-llc.workers.dev/app/#rental opens a filled rental pickup. Seal it, press "Start the return", seal that, then press "Tear off pickup and return". Open the Check a copy page, choose both files, and the pair panel shows pickup and return side by side, line by line, with the photos.
 
@@ -20,7 +20,7 @@ Category: Resurrection. Built with Kiro CLI, IDE, Web and Crew: eight specs, fou
 
 **Innovation/Idea.** It brings back the carbon paper duplicate book and keeps its best part: both people hold the same record. The new part is the seal. The copy is one HTML file with a SHA-256 seal shown as four plain words, so two people can compare copies by reading four words aloud.
 
-**Presentation.** The 2:18 demo opens on the stamp. At 0:07, tear off the carbon copy. At 0:10, see which line changed after signing. The rental return starts at 0:23 and other handovers at 0:42. Check a saved copy at 1:11 or compare two examples at 1:21. Offline use starts at 1:25. At 1:38, see how Kiro built the app. At 1:59, see the spec, hook and steering file in the `.kiro` folder.
+**Presentation.** The 2:18 film opens on a candlelit carbon copy. The stamp and tear off start at 0:11. The pickup records the old scratch at 0:38. At 0:51, the return is signed and sealed separately. Both saved files are checked offline from 1:10. At 1:20, the photos and notes show which damage was new. The Kiro project files appear at 1:59.
 
 ## How it works
 
